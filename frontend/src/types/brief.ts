@@ -67,3 +67,18 @@ export interface RunResponse {
   brief_json?: MarketBrief | null;
   brief_markdown?: string | null;
 }
+
+export interface NodeProgressEvent {
+  node: string;
+  label: string;
+  detail: string;
+  elapsed_ms: number;
+}
+
+export interface AgentTraceEvent {
+  kind: "step" | "llm" | "tool" | "retry" | "warn" | "info" | "done";
+  node: string;
+  message: string;
+  detail?: string;
+  elapsed_ms: number;
+}
