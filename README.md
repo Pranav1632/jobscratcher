@@ -45,6 +45,24 @@ Edit `.env` and add your keys:
 
 ## How to Run
 
+### Option 1: Next.js Web UI + FastAPI Backend (Recommended)
+
+Start the FastAPI backend (Terminal 1):
+```bash
+uvicorn app.api:app --reload --port 8000
+```
+
+Start the Next.js frontend (Terminal 2):
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser. Next.js automatically proxies `/api/*` requests to `http://127.0.0.1:8000` (configurable via `NEXT_PUBLIC_API_URL` in `frontend/.env.local`).
+
+### Option 2: CLI Runner
+
 ```bash
 # Clear request (skips pause)
 python -m app.main "Data Analyst, Bangalore" --name clear_request

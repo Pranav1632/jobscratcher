@@ -1,0 +1,156 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "The Data Analyst talent market in Bangalore shows active sourcing with 10 out of 14 analyzed job postings published within the last 7 days. Demand is led by prominent global firms such as Moody's, S&P Global, and Eurofins, with core requirements focusing on SQL and Data Analysis. Compensation data is unavailable as zero postings disclosed salary details.",
+  "insights": [
+    {
+      "finding": "SQL and Data Analysis represent the primary technical requirements, each cited in 35.7% of job postings.",
+      "confidence": "High",
+      "posting_count": 5
+    },
+    {
+      "finding": "Hiring activity has surged recently, with 10 postings added in the past 7 days out of 14 overall.",
+      "confidence": "High",
+      "posting_count": 10
+    },
+    {
+      "finding": "Emerging tech and visualization skills including Python, Power BI, Generative AI, and ETL are sought after across multiple postings.",
+      "confidence": "Medium",
+      "posting_count": 3
+    }
+  ],
+  "compensation": {
+    "currency": "INR",
+    "period": "annual",
+    "disclosed_postings": 0,
+    "disclosure_rate_pct": 0.0,
+    "median_salary": null,
+    "q1_salary": null,
+    "q3_salary": null,
+    "min_observed": null,
+    "max_observed": null
+  },
+  "top_skills": [
+    {
+      "name": "SQL",
+      "count": 5,
+      "share_pct": 35.7,
+      "confidence": "High"
+    },
+    {
+      "name": "Data Analysis",
+      "count": 5,
+      "share_pct": 35.7,
+      "confidence": "High"
+    },
+    {
+      "name": "Data Analytics",
+      "count": 3,
+      "share_pct": 21.4,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Python",
+      "count": 3,
+      "share_pct": 21.4,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Power BI",
+      "count": 3,
+      "share_pct": 21.4,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Generative AI",
+      "count": 3,
+      "share_pct": 21.4,
+      "confidence": "Medium"
+    },
+    {
+      "name": "ETL",
+      "count": 3,
+      "share_pct": 21.4,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Excel",
+      "count": 2,
+      "share_pct": 14.3,
+      "confidence": "Low"
+    },
+    {
+      "name": "Machine Learning",
+      "count": 2,
+      "share_pct": 14.3,
+      "confidence": "Low"
+    },
+    {
+      "name": "Agile",
+      "count": 2,
+      "share_pct": 14.3,
+      "confidence": "Low"
+    },
+    {
+      "name": "AWS",
+      "count": 2,
+      "share_pct": 14.3,
+      "confidence": "Low"
+    },
+    {
+      "name": "Azure",
+      "count": 2,
+      "share_pct": 14.3,
+      "confidence": "Low"
+    }
+  ],
+  "top_employers": [
+    {
+      "name": "Moody's",
+      "count": 1
+    },
+    {
+      "name": "S&P Global",
+      "count": 1
+    },
+    {
+      "name": "Eurofins",
+      "count": 1
+    },
+    {
+      "name": "First Citizens India",
+      "count": 1
+    },
+    {
+      "name": "Rockwell Automation",
+      "count": 1
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "salary_band": "Undisclosed (0 of 14 postings disclosed salary)",
+    "top_skills": [
+      "SQL",
+      "Data Analysis",
+      "Python",
+      "Power BI",
+      "Generative AI",
+      "ETL"
+    ]
+  },
+  "hiring_outlook": {
+    "status": "Competitive",
+    "reason": "Strong recent posting activity (10 within 7 days) combined with modern skill demands like Generative AI indicates active talent acquisition among major market players."
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "postings_fetched": 20,
+    "postings_analysed": 14,
+    "search_retries": 0,
+    "assumptions": [
+      "Confidence thresholds: High (>=35% & >=5 postings, min n=10); Medium (>=15% & >=3 postings, min n=5); Low otherwise.",
+      "No postings disclosed salary; pay statistics omitted."
+    ],
+    "errors_encountered": []
+  }
+}

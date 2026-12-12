@@ -1,0 +1,60 @@
+{
+  "role": "DevOps Engineer",
+  "location": "Texas",
+  "summary": "No active job postings were retrieved for DevOps Engineer in Texas during this run. This may reflect API rate limits, network issues, or a highly niche search.",
+  "insights": [
+    {
+      "finding": "0 matching postings retrieved for DevOps Engineer in Texas after search retries.",
+      "confidence": "Low",
+      "posting_count": 0
+    }
+  ],
+  "compensation": {
+    "currency": "USD",
+    "period": "annual",
+    "disclosed_postings": 0,
+    "disclosure_rate_pct": 0.0,
+    "median_salary": null,
+    "q1_salary": null,
+    "q3_salary": null,
+    "min_observed": null,
+    "max_observed": null
+  },
+  "top_skills": [],
+  "top_employers": [],
+  "recommendations": {
+    "suggested_title": "DevOps Engineer",
+    "salary_band": "Insufficient data \u2014 verify local benchmarks before posting.",
+    "top_skills": []
+  },
+  "hiring_outlook": {
+    "status": "Hard to fill",
+    "reason": "No matching postings returned; market supply/demand could not be verified."
+  },
+  "run_notes": {
+    "questions_and_answers": [
+      {
+        "question": "What specific engineering role are you looking to hire (e.g., Software Engineer, Civil Engineer, DevOps Engineer)? | Which city in Texas are you targeting, or should we search statewide?",
+        "answer": "Devops"
+      }
+    ],
+    "postings_fetched": 0,
+    "postings_analysed": 0,
+    "search_retries": 2,
+    "assumptions": [
+      "Assumed statewide search for Texas as no specific city was provided.",
+      "Broadened search (retry 1/2) because initial results were below threshold.",
+      "Broadened search (retry 2/2) because initial results were below threshold.",
+      "Confidence thresholds: High (>=35% & >=5 postings, min n=10); Medium (>=15% & >=3 postings, min n=5); Low otherwise.",
+      "0 unique postings were returned after retries."
+    ],
+    "errors_encountered": [
+      "JSearch API HTTP 403 for 'DevOps Engineer in Texas': Client error '403 Forbidden' for url 'https://api.openwebninja.com/jsearch/search?query=DevOps+Engineer+in+Texas&page=1&num_pages=1&country=us&date_posted=month'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+      "JSearch API HTTP 403 for 'Cloud Engineer in Texas': Client error '403 Forbidden' for url 'https://api.openwebninja.com/jsearch/search?query=Cloud+Engineer+in+Texas&page=1&num_pages=1&country=us&date_posted=month'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+      "JSearch API HTTP 403 for 'Site Reliability Engineer in Texas': Client error '403 Forbidden' for url 'https://api.openwebninja.com/jsearch/search?query=Site+Reliability+Engineer+in+Texas&page=1&num_pages=1&country=us&date_posted=all'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+      "JSearch API HTTP 403 for 'Infrastructure Engineer in Texas': Client error '403 Forbidden' for url 'https://api.openwebninja.com/jsearch/search?query=Infrastructure+Engineer+in+Texas&page=1&num_pages=1&country=us&date_posted=all'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+      "JSearch API HTTP 403 for 'Platform Engineer in Texas': Client error '403 Forbidden' for url 'https://api.openwebninja.com/jsearch/search?query=Platform+Engineer+in+Texas&page=1&num_pages=1&country=us&date_posted=all'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+      "JSearch API HTTP 403 for 'Systems Engineer in Texas': Client error '403 Forbidden' for url 'https://api.openwebninja.com/jsearch/search?query=Systems+Engineer+in+Texas&page=1&num_pages=1&country=us&date_posted=all'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"
+    ]
+  }
+}
