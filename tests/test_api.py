@@ -81,3 +81,77 @@ def test_missing_keys_returns_400(client: TestClient, monkeypatch: pytest.Monkey
 def test_empty_request_returns_400(client: TestClient) -> None:
     resp = client.post("/api/runs", json={"request": "   "})
     assert resp.status_code == 400
+
+
+def _parse_sse_events(body_text: str) -> list[tuple[str, dict[str, Any]]]:
+    import json
+
+    events: list[tuple[str, dict[str, Any]]] = []
+    for raw_frame in body_text.strip().split("\n\n"):
+        if not raw_frame.strip():
+            continue
+        ev_name = "message"
+        data_lines: list[str] = []
+        for line in raw_frame.splitlines():
+            if line.startswith("event:"):
+                ev_name = line.split(":", 1)[1].strip()
+            elif line.startswith("data:"):
+                data_lines.append(line.split(":", 1)[1].strip())
+        if data_lines:
+            events.append((ev_name, json.loads("\n".join(data_lines))))
+    return events
+
+
+def test_stream_clear_run_emits_node_updates_and_completed(client: TestClient) -> None:
+    resp = client.post("/api/runs/stream", json={"request": "Data Analyst, Bangalore"})
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/event-stream")
+
+    events = _parse_sse_events(resp.text)
+    event_names = [e[0] for e in events]
+    assert event_names[0] == "started"
+    assert event_names[-1] == "completed"
+    assert "trace" in event_names
+
+    trace_kinds = {payload["kind"] for ev, payload in events if ev == "trace"}
+    assert "step" in trace_kinds
+    assert "llm" in trace_kinds
+
+    node_names = [payload["node"] for ev, payload in events if ev == "node"]
+    assert "intake_request" in node_names
+    assert "fetch_postings" in node_names
+    assert "write_brief" in node_names
+
+    completed_payload = events[-1][1]
+    assert completed_payload["status"] == "completed"
+    assert completed_payload["brief_json"]["role"] == "Data Analyst"
+
+
+def test_stream_ambiguous_run_pauses_then_resumes_via_stream(client: TestClient) -> None:
+    start_resp = client.post("/api/runs/stream", json={"request": "Engineer, Texas"})
+    assert start_resp.status_code == 200
+    start_events = _parse_sse_events(start_resp.text)
+    assert start_events[-1][0] == "paused"
+    paused_payload = start_events[-1][1]
+    thread_id = paused_payload["thread_id"]
+    assert len(paused_payload["questions"]) >= 1
+
+    resume_resp = client.post(
+        f"/api/runs/{thread_id}/resume/stream",
+        json={"answer": "Software Engineer in Austin, TX"},
+    )
+    assert resume_resp.status_code == 200
+    resume_events = _parse_sse_events(resume_resp.text)
+    assert resume_events[-1][0] == "completed"
+    resume_nodes = [p["node"] for ev, p in resume_events if ev == "node"]
+    assert "clarify_user" in resume_nodes
+    assert "write_brief" in resume_nodes
+    assert resume_events[-1][1]["brief_json"]["role"] == "Software Engineer"
+
+
+def test_stream_resume_unknown_thread_returns_404(client: TestClient) -> None:
+    resp = client.post(
+        "/api/runs/does-not-exist/resume/stream",
+        json={"answer": "Software Engineer"},
+    )
+    assert resp.status_code == 404

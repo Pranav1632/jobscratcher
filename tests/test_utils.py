@@ -135,6 +135,15 @@ def test_salary_text_fallback_and_unsupported_currency() -> None:
     assert bad_curr["has_salary"] is False
     assert "unsupported currency" in (bad_curr["assumed_conversion"] or "").lower()
 
+    # Ensure dollar figures in Indian JDs (e.g. "$250 - $300" or funding) do not convert to fake INR salaries
+    indian_jd_with_dollar = {
+        "job_title": "Software Engineer",
+        "job_country": "IN",
+        "job_description": "Join our $200 - $300M revenue global platform team in Bengaluru.",
+    }
+    res_in = normalize_job_salary(indian_jd_with_dollar, target_currency="INR")
+    assert res_in["has_salary"] is False
+
     records, notes = normalize_salaries([lpa_job, bad_curr_job], target_currency="INR")
     assert len(records) == 2
     assert len(notes) == 1
@@ -167,3 +176,50 @@ def test_skills_canonicalization_and_boundaries() -> None:
     # Ensure standalone 'R' is not falsely triggered inside 'Senior'
     no_r = extract_skills_from_text("Senior Developer skilled in Python and SQL.")
     assert "R" not in no_r
+
+    # Ensure Data Analytics and Data Analysis merge cleanly
+    assert canonicalize_skill("Data Analytics") == "Data Analysis"
+    merged_da = extract_skills_from_text("Data Analytics and Data Analysis experience.")
+    assert merged_da.count("Data Analysis") == 1
+
+
+def test_fuzzy_deduplication_handles_suffixes_and_preserves_seniority() -> None:
+    jobs = [
+        {
+            "job_id": "j1",
+            "job_title": "Data Analyst",
+            "employer_name": "Acme Corp",
+            "job_city": "Austin",
+            "job_state": "TX",
+            "job_apply_link": "https://board1.example.com/1",
+        },
+        {
+            # Fuzzy duplicate: legal suffix + minor employer variation in same city
+            "job_id": "j2",
+            "job_title": "Data Analyst",
+            "employer_name": "Acme Corporation",
+            "job_city": "Austin",
+            "job_state": "TX",
+            "job_apply_link": "https://board2.example.com/2",
+        },
+        {
+            # Different seniority at same company should NOT be merged
+            "job_id": "j3",
+            "job_title": "Senior Data Analyst",
+            "employer_name": "Acme Corp",
+            "job_city": "Austin",
+            "job_state": "TX",
+            "job_apply_link": "https://board2.example.com/3",
+        },
+        {
+            # Different city at same company should NOT be merged
+            "job_id": "j4",
+            "job_title": "Data Analyst",
+            "employer_name": "Acme Corp",
+            "job_city": "Dallas",
+            "job_state": "TX",
+            "job_apply_link": "https://board2.example.com/4",
+        },
+    ]
+    unique = deduplicate_jobs(jobs)
+    assert [j["job_id"] for j in unique] == ["j1", "j3", "j4"]

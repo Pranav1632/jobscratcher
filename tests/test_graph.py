@@ -378,6 +378,64 @@ def test_all_llm_nodes_survive_malformed_output_via_fallbacks(monkeypatch: pytes
     assert any("fallback" in a.lower() for a in brief.run_notes.assumptions)
 
 
+def test_heuristic_intake_handles_city_and_role_typos() -> None:
+    from app.nodes.intake import _heuristic_intake
+
+    clear_typo = _heuristic_intake("Data Analyst, Banglore")
+    assert clear_typo["country"] == "in"
+    assert clear_typo["currency"] == "INR"
+    assert clear_typo["is_clear"] is True
+
+    ambiguous_typo = _heuristic_intake("Enginer, Texs")
+    assert ambiguous_typo["country"] == "us"
+    assert ambiguous_typo["currency"] == "USD"
+    assert ambiguous_typo["is_clear"] is False
+    assert len(ambiguous_typo["clarifying_questions"]) == 2
+
+    # Space-separated without comma or 'in'
+    spaced = _heuristic_intake("Engineer Texas")
+    assert spaced["role"] == "Engineer"
+    assert spaced["location"] == "Texas"
+    assert spaced["is_clear"] is False
+
+    # Broad role with seniority modifier still pauses
+    senior_broad = _heuristic_intake("Senior Engineer, Bangalore")
+    assert senior_broad["is_clear"] is False
+
+    # Missing location pauses
+    no_loc = _heuristic_intake("Data Analyst")
+    assert no_loc["is_clear"] is False
+
+    # Specific role with broad state/country pauses
+    broad_state = _heuristic_intake("Software Engineer, Texas")
+    assert broad_state["is_clear"] is False
+
+
+def test_intake_guard_overrides_lenient_llm_on_vague_role_or_broad_region() -> None:
+    from app.nodes.intake import intake_request
+
+    class LenientFakeStructured:
+        def invoke(self, _messages: list[Any]) -> IntakeResult:
+            # Simulates an overly lenient LLM marking "Senior Engineer in India" as clear
+            return IntakeResult(
+                role="Senior Engineer",
+                location="India",
+                country="in",
+                currency="INR",
+                is_clear=True,
+                clarity_reason="Lenient LLM response.",
+                clarifying_questions=[],
+            )
+
+    class LenientFakeLLM:
+        def with_structured_output(self, _schema: type) -> LenientFakeStructured:
+            return LenientFakeStructured()
+
+    res = intake_request({"raw_request": "Senior Engineer in India"}, llm=LenientFakeLLM())
+    assert res["is_clear"] is False
+    assert len(res["clarifying_questions"]) == 2
+
+
 def test_cli_reports_missing_api_keys_cleanly(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "")
     monkeypatch.setenv("OPENWEBNINJA_API_KEY", "")
