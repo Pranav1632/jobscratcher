@@ -1,0 +1,387 @@
+"""End-to-end LangGraph tests covering clear, ambiguous, retry, >200 batch, and failure scenarios."""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+import pytest
+from langchain_core.messages import AIMessage
+from langgraph.types import Command
+
+from app import main as cli_main
+from app.graph import build_graph
+from app.nodes.clarification import ClarifiedFields
+from app.schemas.pipeline import (
+    BatchAnalysisResult,
+    BriefNarrative,
+    IntakeResult,
+    PostingSkillExtraction,
+    SearchPlan,
+)
+from app.schemas.report import HiringOutlook, InsightItem, MarketBrief, Recommendations
+from app.tools import jobs_api
+
+
+def _make_sample_jobs(count: int, with_salary: bool = True, country: str = "IN") -> list[dict[str, Any]]:
+    jobs: list[dict[str, Any]] = []
+    employers = ["Acme Tech", "Beta Analytics", "Gamma Systems", "Delta Corp", "Epsilon Labs"]
+    titles = ["Data Analyst", "Business Data Analyst", "Product Data Analyst"]
+    for i in range(count):
+        # Keep each synthetic posting uniquely fingerprinted while repeating top employer prefixes
+        employer = employers[i % len(employers)] if i < 15 else f"{employers[i % len(employers)]} Unit {i}"
+        title = titles[i % len(titles)] if i < 15 else f"{titles[i % len(titles)]} ({i})"
+        job: dict[str, Any] = {
+            "job_id": f"job_{country}_{i}",
+            "job_title": title,
+            "employer_name": employer,
+            "job_city": "Bangalore" if country == "IN" else "Austin",
+            "job_state": "KA" if country == "IN" else "TX",
+            "job_country": country,
+            "job_is_remote": i % 3 == 0,
+            "job_posted_at_datetime_utc": "2026-12-10T10:00:00Z",
+            "job_apply_link": f"https://jobs.example.com/{country}/{i}",
+            "job_description": "Seeking analyst with SQL, Python, Excel, and PowerBI experience.",
+            "job_required_skills": ["SQL", "Python"],
+        }
+        if with_salary:
+            base = (700_000 + (i % 5) * 100_000) if country == "IN" else (85_000 + (i % 5) * 10_000)
+            job["job_min_salary"] = base
+            job["job_max_salary"] = base + (200_000 if country == "IN" else 20_000)
+            job["job_salary_currency"] = "INR" if country == "IN" else "USD"
+            job["job_salary_period"] = "YEAR"
+        jobs.append(job)
+    return jobs
+
+
+class FakeStructuredRunnable:
+    """Fake structured-output runnable returning deterministic schema instances."""
+
+    def __init__(self, schema: type, fail_schemas: set[str] | None = None) -> None:
+        self.schema = schema
+        self.fail_schemas = fail_schemas or set()
+
+    def invoke(self, messages: list[Any]) -> Any:
+        name = self.schema.__name__
+        if name in self.fail_schemas:
+            raise ValueError(f"Simulated malformed output for {name}")
+
+        user_msg = str(getattr(messages[-1], "content", ""))
+        if self.schema is IntakeResult:
+            low = user_msg.lower()
+            if "engineer, texas" in low or "hiring request: engineer" in low:
+                return IntakeResult(
+                    role="Engineer",
+                    location="Texas",
+                    country="us",
+                    currency="USD",
+                    is_clear=False,
+                    clarity_reason="Both 'Engineer' and statewide 'Texas' are ambiguous.",
+                    clarifying_questions=[
+                        "Which engineering discipline (e.g., Software, Civil, Mechanical)?",
+                        "Do you want all of Texas or a specific city like Austin/Dallas?",
+                    ],
+                )
+            return IntakeResult(
+                role="Data Analyst",
+                location="Bangalore",
+                country="in",
+                currency="INR",
+                is_clear=True,
+                clarity_reason="Role and city are specific.",
+                clarifying_questions=[],
+            )
+
+        if self.schema is ClarifiedFields:
+            return ClarifiedFields(
+                role="Software Engineer",
+                location="Austin, TX",
+                country="us",
+                currency="USD",
+            )
+
+        if self.schema is SearchPlan:
+            if "Retry attempt: 1" in user_msg:
+                return SearchPlan(
+                    primary_query="Analyst in India",
+                    alternative_queries=["Data jobs in Bangalore"],
+                    country="in" if "Bangalore" in user_msg else "us",
+                    date_posted="all",
+                    target_postings=12,
+                    rationale="Broadened retry 1.",
+                )
+            if "Retry attempt: 2" in user_msg:
+                return SearchPlan(
+                    primary_query="Analytics jobs in India",
+                    alternative_queries=["Reporting Analyst in India"],
+                    country="in" if "Bangalore" in user_msg else "us",
+                    date_posted="all",
+                    target_postings=12,
+                    rationale="Broadened retry 2.",
+                )
+            return SearchPlan(
+                primary_query="Data Analyst in Bangalore" if "Bangalore" in user_msg else "Software Engineer in Austin, TX",
+                alternative_queries=["Business Data Analyst in Bangalore"],
+                country="in" if "Bangalore" in user_msg else "us",
+                date_posted="month",
+                target_postings=12,
+                rationale="Standard query expansion.",
+            )
+
+        if self.schema is BatchAnalysisResult:
+            # Parse ids from compact prompt lines "- id=<id> | ..."
+            postings: list[PostingSkillExtraction] = []
+            for line in user_msg.splitlines():
+                if line.startswith("- id="):
+                    jid = line.split("id=", 1)[1].split(" | ", 1)[0].strip()
+                    postings.append(
+                        PostingSkillExtraction(
+                            job_id=jid,
+                            is_relevant=True,
+                            skills=["Postgres", "Tableau"],
+                        )
+                    )
+            return BatchAnalysisResult(postings=postings)
+
+        if self.schema is BriefNarrative:
+            return BriefNarrative(
+                summary="Active hiring demand observed across multiple employers with solid SQL and Python demand.",
+                insights=[
+                    InsightItem(
+                        finding="SQL and Python appear consistently across the analysed postings.",
+                        confidence="High",
+                        posting_count=12,
+                    )
+                ],
+                recommendations=Recommendations(
+                    suggested_title="Data Analyst (SQL & Python)",
+                    salary_band="INR 800,000 - 1,100,000 annual",
+                    top_skills=["SQL", "Python", "Excel", "Power BI"],
+                ),
+                hiring_outlook=HiringOutlook(
+                    status="Competitive",
+                    reason="Multiple employers are recruiting for overlapping analytical skill sets.",
+                ),
+            )
+
+        raise NotImplementedError(f"Unhandled schema: {name}")
+
+
+class FakeToolsRunnable:
+    """Fake tool-bound runnable emitting a search_jobs_jsearch tool call."""
+
+    def __init__(self, fail_tool_gen: bool = False) -> None:
+        self.fail_tool_gen = fail_tool_gen
+
+    def invoke(self, messages: list[Any]) -> AIMessage:
+        if self.fail_tool_gen:
+            raise RuntimeError("Simulated tool-calling failure")
+        text = str(getattr(messages[-1], "content", ""))
+        country = "in" if "Country: in" in text else "us"
+        # Extract first query from "Queries to run: ['...']"
+        query = "Data Analyst in Bangalore" if country == "in" else "Software Engineer in Austin, TX"
+        if "['" in text:
+            query = text.split("['", 1)[1].split("'", 1)[0]
+        return AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "id": "call_1",
+                    "name": "search_jobs_jsearch",
+                    "args": {
+                        "query": query,
+                        "country": country,
+                        "date_posted": "month",
+                        "page": 1,
+                        "num_pages": 1,
+                        "remote_jobs_only": False,
+                    },
+                }
+            ],
+        )
+
+
+class FakeLLM:
+    """Fake chat model supporting `with_structured_output` and `bind_tools`."""
+
+    def __init__(self, fail_schemas: set[str] | None = None, fail_tool_gen: bool = False) -> None:
+        self.fail_schemas = fail_schemas or set()
+        self.fail_tool_gen = fail_tool_gen
+
+    def with_structured_output(self, schema: type) -> FakeStructuredRunnable:
+        return FakeStructuredRunnable(schema, fail_schemas=self.fail_schemas)
+
+    def bind_tools(self, tools: list[Any]) -> FakeToolsRunnable:
+        return FakeToolsRunnable(fail_tool_gen=self.fail_tool_gen)
+
+
+def _mock_jsearch_returning(monkeypatch: pytest.MonkeyPatch, jobs_by_call: list[dict[str, Any]]) -> dict[str, int]:
+    calls = {"count": 0}
+
+    def fake_tool_func(**kwargs: Any) -> dict[str, Any]:
+        idx = min(calls["count"], len(jobs_by_call) - 1)
+        calls["count"] += 1
+        return jobs_by_call[idx]
+
+    monkeypatch.setattr(jobs_api.search_jobs_jsearch, "func", fake_tool_func)
+    return calls
+
+
+def test_clear_request_skips_pause_and_outputs_valid_brief(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "10")
+    sample = _make_sample_jobs(12, with_salary=True, country="IN")
+    # Inject 2 duplicates to prove deduplication runs cleanly
+    sample_with_dupes = sample + [sample[0], sample[1]]
+    _mock_jsearch_returning(monkeypatch, [{"query": "q", "jobs": sample_with_dupes, "count": 14, "error": None}])
+
+    graph = build_graph(llm=FakeLLM())
+    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+    state = graph.invoke({"raw_request": "Data Analyst, Bangalore"}, config=config)
+
+    assert "__interrupt__" not in state
+    assert state["retry_count"] == 0
+    brief = MarketBrief.model_validate(state["brief_json"])
+    assert brief.run_notes.postings_fetched == 14
+    assert brief.run_notes.postings_analysed == 12
+    assert brief.run_notes.questions_and_answers == []
+    assert brief.compensation.disclosed_postings == 12
+    assert brief.compensation.median_salary is not None
+    # Postgres from LLM + SQL/Python/Excel/PowerBI from deterministic extractor
+    skill_names = {s.name for s in brief.top_skills}
+    assert {"SQL", "Python", "PostgreSQL", "Power BI"}.issubset(skill_names)
+    assert "# Talent Market Brief: Data Analyst — Bangalore" in state["brief_markdown"]
+
+
+def test_ambiguous_request_pauses_and_resumes_with_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "10")
+    sample = _make_sample_jobs(12, with_salary=True, country="US")
+    _mock_jsearch_returning(monkeypatch, [{"query": "q", "jobs": sample, "count": 12, "error": None}])
+
+    graph = build_graph(llm=FakeLLM())
+    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+
+    paused = graph.invoke({"raw_request": "Engineer, Texas"}, config=config)
+    assert "__interrupt__" in paused
+    assert len(paused["__interrupt__"]) == 1
+
+    resumed = graph.invoke(Command(resume="Software Engineer in Austin, TX"), config=config)
+    assert "__interrupt__" not in resumed
+    brief = MarketBrief.model_validate(resumed["brief_json"])
+    assert brief.role == "Software Engineer"
+    assert brief.location == "Austin, TX"
+    assert len(brief.run_notes.questions_and_answers) == 1
+    assert "Austin" in brief.run_notes.questions_and_answers[0]["answer"]
+
+
+def test_empty_request_and_vague_answer_handled_gracefully(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "5")
+    sample = _make_sample_jobs(6, with_salary=False, country="US")
+    _mock_jsearch_returning(monkeypatch, [{"query": "q", "jobs": sample, "count": 6, "error": None}])
+
+    graph = build_graph(llm=FakeLLM())
+    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+
+    paused = graph.invoke({"raw_request": ""}, config=config)
+    assert "__interrupt__" in paused
+
+    resumed = graph.invoke(Command(resume="whatever"), config=config)
+    brief = MarketBrief.model_validate(resumed["brief_json"])
+    assert brief.role == "Software Engineer"
+    assert any("vague clarification" in a.lower() for a in brief.run_notes.assumptions)
+    assert brief.compensation.disclosed_postings == 0
+    assert brief.compensation.median_salary is None
+
+
+def test_broaden_retries_capped_at_two(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "10")
+    monkeypatch.setenv("MAX_BROADEN_RETRIES", "2")
+
+    # 3 jobs per call -> 3, then 6, then 9 (still < 10 after 2 retries -> stop broadening!)
+    batch1 = _make_sample_jobs(3, country="US")
+    batch2 = [{**j, "job_id": f"b2_{i}", "job_apply_link": f"https://ex.com/b2/{i}", "job_title": f"Role B2 {i}"} for i, j in enumerate(batch1)]
+    batch3 = [{**j, "job_id": f"b3_{i}", "job_apply_link": f"https://ex.com/b3/{i}", "job_title": f"Role B3 {i}"} for i, j in enumerate(batch1)]
+
+    calls = _mock_jsearch_returning(
+        monkeypatch,
+        [
+            {"query": "q1", "jobs": batch1, "count": 3, "error": None},
+            {"query": "q2", "jobs": batch2, "count": 3, "error": None},
+            {"query": "q3", "jobs": batch3, "count": 3, "error": None},
+        ],
+    )
+
+    graph = build_graph(llm=FakeLLM())
+    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+    final_state = graph.invoke({"raw_request": "Data Analyst, Bangalore"}, config=config)
+
+    assert calls["count"] == 3  # 1 initial + 2 broadening retries
+    brief = MarketBrief.model_validate(final_state["brief_json"])
+    assert brief.run_notes.search_retries == 2
+    assert brief.run_notes.postings_analysed == 9
+
+
+def test_large_volume_over_200_postings_uses_parallel_send_batches(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "10")
+    monkeypatch.setenv("ANALYSIS_BATCH_SIZE", "25")
+
+    large_jobs = _make_sample_jobs(220, with_salary=True, country="US")
+    _mock_jsearch_returning(monkeypatch, [{"query": "q", "jobs": large_jobs, "count": 220, "error": None}])
+
+    graph = build_graph(llm=FakeLLM())
+    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+    final_state = graph.invoke({"raw_request": "Data Analyst, Bangalore"}, config=config)
+
+    assert len(final_state["batch_extractions"]) == 220
+    brief = MarketBrief.model_validate(final_state["brief_json"])
+    assert brief.run_notes.postings_analysed == 220
+    assert brief.top_skills[0].count == 220
+
+
+def test_zero_postings_and_api_errors_do_not_crash(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "10")
+    monkeypatch.setenv("MAX_BROADEN_RETRIES", "2")
+    _mock_jsearch_returning(
+        monkeypatch,
+        [
+            {"query": "q1", "jobs": [], "count": 0, "error": "JSearch HTTP 429 rate limit"},
+            {"query": "q2", "jobs": [], "count": 0, "error": "JSearch timeout"},
+            {"query": "q3", "jobs": [], "count": 0, "error": "JSearch timeout"},
+        ],
+    )
+
+    graph = build_graph(llm=FakeLLM())
+    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+    final_state = graph.invoke({"raw_request": "Data Analyst, Bangalore"}, config=config)
+
+    brief = MarketBrief.model_validate(final_state["brief_json"])
+    assert brief.run_notes.postings_analysed == 0
+    assert brief.hiring_outlook.status == "Hard to fill"
+    assert len(brief.run_notes.errors_encountered) >= 1
+
+
+def test_all_llm_nodes_survive_malformed_output_via_fallbacks(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "5")
+    sample = _make_sample_jobs(6, with_salary=True, country="IN")
+    _mock_jsearch_returning(monkeypatch, [{"query": "q", "jobs": sample, "count": 6, "error": None}])
+
+    failing_llm = FakeLLM(
+        fail_schemas={"IntakeResult", "SearchPlan", "BatchAnalysisResult", "BriefNarrative"},
+        fail_tool_gen=True,
+    )
+    graph = build_graph(llm=failing_llm)
+    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+    final_state = graph.invoke({"raw_request": "Data Analyst, Bangalore"}, config=config)
+
+    brief = MarketBrief.model_validate(final_state["brief_json"])
+    assert brief.run_notes.postings_analysed == 6
+    assert brief.compensation.disclosed_postings == 6
+    assert any("fallback" in a.lower() for a in brief.run_notes.assumptions)
+
+
+def test_cli_reports_missing_api_keys_cleanly(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("OPENWEBNINJA_API_KEY", "")
+    exit_code = cli_main.main(["Data Analyst, Bangalore"])
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "Configuration Error" in captured.err
