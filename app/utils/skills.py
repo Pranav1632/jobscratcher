@@ -115,6 +115,8 @@ SKILL_SYNONYMS: dict[str, str] = {
     "genai": "Generative AI",
     "langchain": "LangChain",
     "langgraph": "LangGraph",
+    "data analysis": "Data Analysis",
+    "data analytics": "Data Analysis",
     "data visualization": "Data Visualization",
     "data modeling": "Data Modeling",
     "data warehousing": "Data Warehousing",
