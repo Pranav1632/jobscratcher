@@ -67,7 +67,11 @@ def _execute_jsearch_request(
             response = client.get(
                 endpoint,
                 params=params,
-                headers={"x-api-key": api_key},
+                headers={
+                    "x-api-key": api_key,
+                    "Accept": "application/json",
+                    "User-Agent": "TalentMarketScout/1.0",
+                },
             )
             if response.status_code == 429 or response.status_code >= 500:
                 raise RetryableAPIError(
@@ -154,7 +158,21 @@ def search_jobs_jsearch(
         return {"query": clean_query, "jobs": [], "count": 0, "error": msg}
     except httpx.HTTPStatusError as exc:
         status = exc.response.status_code if exc.response is not None else "unknown"
-        msg = f"JSearch API HTTP {status} for '{clean_query}': {exc}"
+        detail = ""
+        if exc.response is not None:
+            try:
+                body = exc.response.json()
+                if isinstance(body, dict):
+                    err = body.get("error")
+                    if isinstance(err, dict) and err.get("message"):
+                        detail = f" ({err['message']})"
+                    elif body.get("message"):
+                        detail = f" ({body['message']})"
+            except Exception:
+                text = (exc.response.text or "").strip()[:160]
+                if text:
+                    detail = f" ({text})"
+        msg = f"JSearch API HTTP {status}{detail} for '{clean_query}': {exc}"
         logger.error(msg)
         return {"query": clean_query, "jobs": [], "count": 0, "error": msg}
     except httpx.HTTPError as exc:
