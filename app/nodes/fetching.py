@@ -11,6 +11,7 @@ from app.config import get_settings
 from app.llm import get_chat_model
 from app.state import AgentState
 from app.tools.jobs_api import search_jobs_jsearch
+from app.tracing import emit_trace
 
 logger = logging.getLogger(__name__)
 
@@ -30,9 +31,11 @@ def fetch_postings(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
     remote_only = bool(plan.get("remote_jobs_only", False))
 
     tool_calls_to_run: list[dict[str, Any]] = []
+    emit_trace("step", f"Preparing tool calls for {len(planned_queries)} planned query(s)...", node="fetch_postings")
 
     if planned_queries:
         try:
+            emit_trace("llm", "Asking Gemini to bind and emit JSearch @tool calls...", node="fetch_postings")
             model = llm or get_chat_model(temperature=0.0)
             model_with_tools = model.bind_tools([search_jobs_jsearch])
             ai_msg = model_with_tools.invoke(
