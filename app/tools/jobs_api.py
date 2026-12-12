@@ -8,6 +8,7 @@ from typing import Any, Literal
 import httpx
 from langchain_core.tools import tool
 from tenacity import (
+    RetryCallState,
     retry,
     retry_if_exception_type,
     stop_after_attempt,
@@ -15,6 +16,7 @@ from tenacity import (
 )
 
 from app.config import ConfigurationError, get_settings
+from app.tracing import emit_trace
 
 logger = logging.getLogger(__name__)
 
@@ -54,10 +56,20 @@ def _execute_jsearch_request(
 ) -> dict[str, Any]:
     """Perform a single JSearch GET request with automatic retry on transient errors."""
 
+    def _on_retry_sleep(retry_state: RetryCallState) -> None:
+        exc = retry_state.outcome.exception() if retry_state.outcome else None
+        emit_trace(
+            "retry",
+            f"Retrying JSearch API (attempt {retry_state.attempt_number}/3)",
+            node="fetch_postings",
+            detail=str(exc)[:140] if exc else "transient error",
+        )
+
     @retry(
         reraise=True,
         stop=stop_after_attempt(3),
         wait=wait_exponential(multiplier=1, min=1, max=6),
+        before_sleep=_on_retry_sleep,
         retry=retry_if_exception_type(
             (RetryableAPIError, httpx.TimeoutException, httpx.ConnectError)
         ),
@@ -129,6 +141,11 @@ def search_jobs_jsearch(
         params["remote_jobs_only"] = "true"
 
     try:
+        emit_trace(
+            "tool",
+            f"GET JSearch: '{clean_query}' (country={params['country']}, date={params['date_posted']})",
+            node="fetch_postings",
+        )
         payload = _execute_jsearch_request(
             endpoint=settings.jsearch_endpoint,
             api_key=settings.openwebninja_api_key,
@@ -146,6 +163,11 @@ def search_jobs_jsearch(
                 "error": "JSearch API returned unexpected 'data' format.",
             }
         compact = [_compact_posting(item) for item in raw_list if isinstance(item, dict)]
+        emit_trace(
+            "tool",
+            f"JSearch returned {len(compact)} posting(s) for '{clean_query}'",
+            node="fetch_postings",
+        )
         return {"query": clean_query, "jobs": compact, "count": len(compact), "error": None}
 
     except RetryableAPIError as exc:
