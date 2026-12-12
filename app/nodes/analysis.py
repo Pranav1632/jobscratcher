@@ -13,6 +13,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from app.llm import get_chat_model, invoke_structured_with_retry
 from app.schemas.pipeline import BatchAnalysisResult
 from app.state import AgentState, BatchAnalysisInput
+from app.tracing import emit_trace
 from app.utils.skills import canonicalize_skill, extract_skills_from_text
 
 logger = logging.getLogger(__name__)
@@ -59,6 +60,11 @@ def analyze_batch(batch: BatchAnalysisInput, llm: Any | None = None) -> dict[str
 
     if compact_items:
         try:
+            emit_trace(
+                "step",
+                f"Batch {batch_id + 1}: extracting skills & relevance across {len(compact_items)} posting(s)...",
+                node="analyze_batch",
+            )
             model = llm or get_chat_model(temperature=0.0)
             lines = "\n".join(
                 f"- id={item['job_id']} | title={item['title']} | desc={item['snippet']}"
@@ -77,6 +83,7 @@ def analyze_batch(batch: BatchAnalysisInput, llm: Any | None = None) -> dict[str
                     ),
                     HumanMessage(content=lines),
                 ],
+                node_name="analyze_batch",
             )
             for p in res.postings:
                 canon = [canonicalize_skill(s) for s in p.skills if canonicalize_skill(s)]
