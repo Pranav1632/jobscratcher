@@ -150,7 +150,19 @@ def normalize_job_salary(
                 "currency": target_curr,
                 "assumed_conversion": None,
             }
-        min_val, max_val, raw_curr, raw_period = extracted
+        ext_min, ext_max, ext_curr, ext_period = extracted
+        # Prevent dollar amounts mentioned in Indian JDs (e.g. "$250M revenue") from converting to INR pay
+        job_country = str(job.get("job_country") or "").upper().strip()
+        if target_curr == "INR" and ext_curr == "USD" and job_country in {"IN", ""}:
+            return {
+                "has_salary": False,
+                "annual_min": None,
+                "annual_max": None,
+                "annual_midpoint": None,
+                "currency": target_curr,
+                "assumed_conversion": None,
+            }
+        min_val, max_val, raw_curr, raw_period = ext_min, ext_max, ext_curr, ext_period
 
     if min_val is None:
         min_val = max_val
