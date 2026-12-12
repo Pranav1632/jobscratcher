@@ -11,6 +11,7 @@ from app.config import get_settings
 from app.llm import get_chat_model, invoke_structured_with_retry
 from app.schemas.pipeline import SearchPlan
 from app.state import AgentState
+from app.tracing import emit_trace
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,7 @@ def plan_search(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
     location = (state.get("location") or "").strip()
     country = (state.get("country") or "us").lower()[:2]
     work_mode = state.get("work_mode")
+    emit_trace("step", f"Planning search queries for '{role}' in '{location}'...", node="plan_search")
 
     try:
         model = llm or get_chat_model(temperature=0.0)
@@ -60,6 +62,7 @@ def plan_search(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
                     )
                 ),
             ],
+            node_name="plan_search",
         )
         return {
             "search_plan": plan.model_dump(),
