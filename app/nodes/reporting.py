@@ -20,6 +20,7 @@ from app.schemas.report import (
     SkillDemandItem,
 )
 from app.state import AgentState
+from app.tracing import emit_trace
 
 logger = logging.getLogger(__name__)
 
@@ -144,6 +145,7 @@ def write_brief(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
         narrative = _fallback_narrative(role, location, metrics)
     else:
         try:
+            emit_trace("step", f"Synthesizing MarketBrief from {total} analysed posting(s)...", node="write_brief")
             model = llm or get_chat_model(temperature=0.0)
             narrative = invoke_structured_with_retry(
                 model,
@@ -163,6 +165,7 @@ def write_brief(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
                         )
                     ),
                 ],
+                node_name="write_brief",
             )
         except Exception as exc:
             logger.warning("write_brief LLM failed, using deterministic fallback narrative: %s", exc)
