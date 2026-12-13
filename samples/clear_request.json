@@ -1,22 +1,27 @@
 {
   "role": "Data Analyst",
   "location": "Bangalore",
-  "summary": "The Data Analyst talent market in Bangalore shows active sourcing with 10 out of 14 analyzed job postings published within the last 7 days. Demand is led by prominent global firms such as Moody's, S&P Global, and Eurofins, with core requirements focusing on SQL and Data Analysis. Compensation data is unavailable as zero postings disclosed salary details.",
+  "summary": "Demand volume for Data Analyst roles in Bangalore stands at 18 total postings, with active hiring driven by employers such as Moody's and S&P Global. Compensation is entirely undisclosed across all analyzed postings. Core technical requirements center heavily on Data Analysis, Python, and SQL.",
   "insights": [
     {
-      "finding": "SQL and Data Analysis represent the primary technical requirements, each cited in 35.7% of job postings.",
-      "confidence": "High",
-      "posting_count": 5
-    },
-    {
-      "finding": "Hiring activity has surged recently, with 10 postings added in the past 7 days out of 14 overall.",
+      "finding": "Data Analysis is the most frequently requested skill, appearing in 10 postings.",
       "confidence": "High",
       "posting_count": 10
     },
     {
-      "finding": "Emerging tech and visualization skills including Python, Power BI, Generative AI, and ETL are sought after across multiple postings.",
+      "finding": "Python and SQL are tied as prominent technical skills, each found in 7 postings.",
+      "confidence": "High",
+      "posting_count": 7
+    },
+    {
+      "finding": "Power BI is required in 5 postings as a core business intelligence competency.",
       "confidence": "Medium",
-      "posting_count": 3
+      "posting_count": 5
+    },
+    {
+      "finding": "Generative AI and Machine Learning each appear in 4 postings, indicating emerging advanced skill demands.",
+      "confidence": "Medium",
+      "posting_count": 4
     }
   ],
   "compensation": {
@@ -32,122 +37,429 @@
   },
   "top_skills": [
     {
-      "name": "SQL",
-      "count": 5,
-      "share_pct": 35.7,
-      "confidence": "High"
-    },
-    {
       "name": "Data Analysis",
-      "count": 5,
-      "share_pct": 35.7,
+      "count": 10,
+      "share_pct": 55.6,
       "confidence": "High"
-    },
-    {
-      "name": "Data Analytics",
-      "count": 3,
-      "share_pct": 21.4,
-      "confidence": "Medium"
     },
     {
       "name": "Python",
-      "count": 3,
-      "share_pct": 21.4,
-      "confidence": "Medium"
+      "count": 7,
+      "share_pct": 38.9,
+      "confidence": "High"
+    },
+    {
+      "name": "SQL",
+      "count": 7,
+      "share_pct": 38.9,
+      "confidence": "High"
     },
     {
       "name": "Power BI",
-      "count": 3,
-      "share_pct": 21.4,
+      "count": 5,
+      "share_pct": 27.8,
       "confidence": "Medium"
     },
     {
       "name": "Generative AI",
-      "count": 3,
-      "share_pct": 21.4,
+      "count": 4,
+      "share_pct": 22.2,
       "confidence": "Medium"
     },
     {
-      "name": "ETL",
+      "name": "Machine Learning",
+      "count": 4,
+      "share_pct": 22.2,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Azure",
       "count": 3,
-      "share_pct": 21.4,
+      "share_pct": 16.7,
+      "confidence": "Medium"
+    },
+    {
+      "name": "AWS",
+      "count": 3,
+      "share_pct": 16.7,
       "confidence": "Medium"
     },
     {
       "name": "Excel",
       "count": 2,
-      "share_pct": 14.3,
+      "share_pct": 11.1,
       "confidence": "Low"
     },
     {
-      "name": "Machine Learning",
+      "name": "GCP",
       "count": 2,
-      "share_pct": 14.3,
+      "share_pct": 11.1,
       "confidence": "Low"
     },
     {
       "name": "Agile",
       "count": 2,
-      "share_pct": 14.3,
+      "share_pct": 11.1,
       "confidence": "Low"
     },
     {
-      "name": "AWS",
+      "name": "Databricks",
       "count": 2,
-      "share_pct": 14.3,
-      "confidence": "Low"
-    },
-    {
-      "name": "Azure",
-      "count": 2,
-      "share_pct": 14.3,
+      "share_pct": 11.1,
       "confidence": "Low"
     }
   ],
   "top_employers": [
     {
       "name": "Moody's",
-      "count": 1
+      "count": 2
     },
     {
       "name": "S&P Global",
       "count": 1
     },
     {
-      "name": "Eurofins",
+      "name": "HARMAN India",
+      "count": 1
+    },
+    {
+      "name": "Talent Leads Consultants",
       "count": 1
     },
     {
       "name": "First Citizens India",
       "count": 1
+    }
+  ],
+  "recency": {
+    "last_24h": 0,
+    "last_7d": 11,
+    "last_30d": 7,
+    "older_or_unknown": 0
+  },
+  "title_clusters": [
+    {
+      "title": "Data Analyst Bangalore, IN",
+      "count": 1,
+      "avg_similarity": 0.289
     },
     {
-      "name": "Rockwell Automation",
-      "count": 1
+      "title": "Analyst MDM Data Steward",
+      "count": 1,
+      "avg_similarity": 0.024
+    },
+    {
+      "title": "Senior Financial Data Analyst Bangalore, IN",
+      "count": 1,
+      "avg_similarity": 0.184
+    },
+    {
+      "title": "Data Analyst Power BI, Python, SQL Internal Audit domain, Ba",
+      "count": 1,
+      "avg_similarity": 0.151
+    },
+    {
+      "title": "Lead Data Analyst Enterprise Data & Analytics",
+      "count": 1,
+      "avg_similarity": 0.049
+    },
+    {
+      "title": "Senior Data Analyst SQL, Power BI",
+      "count": 1,
+      "avg_similarity": 0.105
+    }
+  ],
+  "semantic_method": "tfidf-cosine",
+  "knowledge_graph": {
+    "nodes": [
+      {
+        "id": "role::center",
+        "label": "Data Analyst (Bangalore)",
+        "category": "role",
+        "weight": 18
+      },
+      {
+        "id": "title::data analyst bangalore, in",
+        "label": "Data Analyst Bangalore, IN",
+        "category": "title",
+        "weight": 1
+      },
+      {
+        "id": "title::analyst mdm data steward",
+        "label": "Analyst MDM Data Steward",
+        "category": "title",
+        "weight": 1
+      },
+      {
+        "id": "title::senior financial data analyst bangalore, in",
+        "label": "Senior Financial Data Analyst Bangalore, IN",
+        "category": "title",
+        "weight": 1
+      },
+      {
+        "id": "title::data analyst power bi, python, sql internal audit domain, ba",
+        "label": "Data Analyst Power BI, Python, SQL Internal Audit domain, Ba",
+        "category": "title",
+        "weight": 1
+      },
+      {
+        "id": "skill::data analysis",
+        "label": "Data Analysis",
+        "category": "skill",
+        "weight": 10
+      },
+      {
+        "id": "skill::python",
+        "label": "Python",
+        "category": "skill",
+        "weight": 7
+      },
+      {
+        "id": "skill::sql",
+        "label": "SQL",
+        "category": "skill",
+        "weight": 7
+      },
+      {
+        "id": "skill::power bi",
+        "label": "Power BI",
+        "category": "skill",
+        "weight": 5
+      },
+      {
+        "id": "skill::generative ai",
+        "label": "Generative AI",
+        "category": "skill",
+        "weight": 4
+      },
+      {
+        "id": "skill::machine learning",
+        "label": "Machine Learning",
+        "category": "skill",
+        "weight": 4
+      },
+      {
+        "id": "employer::moody's",
+        "label": "Moody's",
+        "category": "employer",
+        "weight": 2
+      },
+      {
+        "id": "employer::s&p global",
+        "label": "S&P Global",
+        "category": "employer",
+        "weight": 1
+      },
+      {
+        "id": "employer::harman india",
+        "label": "HARMAN India",
+        "category": "employer",
+        "weight": 1
+      },
+      {
+        "id": "employer::talent leads consultants",
+        "label": "Talent Leads Consultants",
+        "category": "employer",
+        "weight": 1
+      },
+      {
+        "id": "employer::first citizens india",
+        "label": "First Citizens India",
+        "category": "employer",
+        "weight": 1
+      }
+    ],
+    "edges": [
+      {
+        "source": "role::center",
+        "target": "title::data analyst bangalore, in",
+        "relation": "title_variant",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "title::analyst mdm data steward",
+        "relation": "title_variant",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "title::senior financial data analyst bangalore, in",
+        "relation": "title_variant",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "title::data analyst power bi, python, sql internal audit domain, ba",
+        "relation": "title_variant",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "skill::data analysis",
+        "relation": "requires_skill",
+        "weight": 10
+      },
+      {
+        "source": "role::center",
+        "target": "skill::python",
+        "relation": "requires_skill",
+        "weight": 7
+      },
+      {
+        "source": "role::center",
+        "target": "skill::sql",
+        "relation": "requires_skill",
+        "weight": 7
+      },
+      {
+        "source": "role::center",
+        "target": "skill::power bi",
+        "relation": "requires_skill",
+        "weight": 5
+      },
+      {
+        "source": "role::center",
+        "target": "skill::generative ai",
+        "relation": "requires_skill",
+        "weight": 4
+      },
+      {
+        "source": "role::center",
+        "target": "skill::machine learning",
+        "relation": "requires_skill",
+        "weight": 4
+      },
+      {
+        "source": "role::center",
+        "target": "employer::moody's",
+        "relation": "hired_by",
+        "weight": 2
+      },
+      {
+        "source": "role::center",
+        "target": "employer::s&p global",
+        "relation": "hired_by",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "employer::harman india",
+        "relation": "hired_by",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "employer::talent leads consultants",
+        "relation": "hired_by",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "employer::first citizens india",
+        "relation": "hired_by",
+        "weight": 1
+      },
+      {
+        "source": "employer::s&p global",
+        "target": "skill::generative ai",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::moody's",
+        "target": "skill::data analysis",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::moody's",
+        "target": "skill::power bi",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::moody's",
+        "target": "skill::python",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::moody's",
+        "target": "skill::sql",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::talent leads consultants",
+        "target": "skill::power bi",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::talent leads consultants",
+        "target": "skill::python",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::talent leads consultants",
+        "target": "skill::sql",
+        "relation": "demands_skill",
+        "weight": 1
+      }
+    ]
+  },
+  "web_benchmarks": [
+    {
+      "title": "Market Salary Summary",
+      "url": "",
+      "snippet": "Data analyst salaries in Bangalore in 2026 range from \u20b93\u201325 LPA by experience, according to the sources. Freshers in IT services like TCS, Infosys, Wipro, and Tech Mahindra can expect salaries between \u20b93\u20134.5 LPA, while mid-level professionals can earn \u20b96\u20139 LPA. Global Capability...",
+      "source": "tavily-summary"
+    },
+    {
+      "title": "Data Analyst Salary in Bangalore 2026: \u20b93\u201325 LPA by Experience",
+      "url": "https://vtricks.in/blog/data-analyst-salary-in-bangalore-2026.html",
+      "snippet": "Data Analyst Salary in Bangalore 2026: \u20b93\u201325 LPA by Experience Data analyst salary by company type in Bangalore IT Services (TCS, Infosys, Wipro, Tech Mahindra) Fresher: \u20b93\u20134.5 LPA. Mid-level: \u20b96\u20139 LPA. These companies hire in volume. The...",
+      "source": "tavily"
+    },
+    {
+      "title": "Data Analytics Career in Bangalore: Jobs, Salary & Skills 2026",
+      "url": "https://wininlifeacademy.com/blog/data-analytics-career-in-bangalore",
+      "snippet": "Top Companies Hiring Data Analytics Professionals in Bangalore Key Takeaways - Data analytics leads to ten distinct roles in Bangalore, from Data Analyst to Analytics Consultant. - Salaries range from about 4 LPA at entry level to 18 LPA...",
+      "source": "tavily"
+    },
+    {
+      "title": "Top Hiring Companies for Data Analysts in Bangalore (2026) | Vtricks",
+      "url": "https://vtricks.in/blog/top-hiring-companies-for-data-analysts-in-bangalore-2025.html",
+      "snippet": "Top Hiring Companies for Data Analysts in Bangalore (2026) What Do These Jobs Pay? Pay depends on the company and your experience. Among the Bangalore postings we checked that listed a salary, entry-level roles started at around \u20b93\u20134 LPA...",
+      "source": "tavily"
     }
   ],
   "recommendations": {
     "suggested_title": "Data Analyst",
-    "salary_band": "Undisclosed (0 of 14 postings disclosed salary)",
+    "salary_band": "Undisclosed (0 of 18 postings disclosed pay)",
     "top_skills": [
-      "SQL",
       "Data Analysis",
       "Python",
+      "SQL",
       "Power BI",
       "Generative AI",
-      "ETL"
+      "Machine Learning"
     ]
   },
   "hiring_outlook": {
     "status": "Competitive",
-    "reason": "Strong recent posting activity (10 within 7 days) combined with modern skill demands like Generative AI indicates active talent acquisition among major market players."
+    "reason": "The market features specialized technical requirements like Python and SQL across multiple active employers with zero compensation transparency."
   },
   "run_notes": {
     "questions_and_answers": [],
     "postings_fetched": 20,
-    "postings_analysed": 14,
+    "postings_analysed": 18,
     "search_retries": 0,
     "assumptions": [
+      "Included external web benchmarks via tavily (tagged Low directional confidence; not counted as job postings).",
+      "Batch 0 fell back to deterministic skill extraction due to LLM error: Structured output failed for BatchAnalysisResult: Server disconnected without sending a response.",
       "Confidence thresholds: High (>=35% & >=5 postings, min n=10); Medium (>=15% & >=3 postings, min n=5); Low otherwise.",
       "No postings disclosed salary; pay statistics omitted."
     ],

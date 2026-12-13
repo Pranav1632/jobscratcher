@@ -1,7 +1,7 @@
 # Talent Market Scout Agent — Phase 1 Implementation Plan
 
 ## Goal Description
-Build a complete, end-to-end **Talent Market Scout Agent** in `d:/project/joveo` using **LangGraph**, **LangChain**, **Gemini Free Tier (`gemini-2.5-flash`)**, and the **OpenWebNinja JSearch API** (`https://api.openwebninja.com/jsearch/search`).
+Build a complete, end-to-end **Talent Market Scout Agent** in `d:/project/joveo` using **LangGraph**, **LangChain**, **Gemini (`gemini-3.5-flash-lite` primary + `gemini-3.8-flash` fallback + `gemini-embedding-001`)**, and the **OpenWebNinja JSearch API** (`https://api.openwebninja.com/jsearch/search`), supplemented by Adzuna and Tavily/Exa web benchmarks.
 
 Phase 1 is engineered for **minimum token usage** and **high output quality** by keeping deterministic math, deduplication, and primary skill matching in Python/Pandas while reserving Gemini calls for intent parsing, `@tool` orchestration, compact batch extraction, and structured brief synthesis.
 
