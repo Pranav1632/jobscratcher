@@ -23,6 +23,15 @@ from app.schemas.report import HiringOutlook, InsightItem, MarketBrief, Recommen
 from app.tools import jobs_api
 
 
+@pytest.fixture(autouse=True)
+def _disable_live_fallbacks(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ENABLE_EMBEDDINGS", "false")
+    monkeypatch.setenv("ADZUNA_APP_ID", "")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "")
+    monkeypatch.setenv("TAVILY_API_KEY", "")
+    monkeypatch.setenv("EXA_API_KEY", "")
+
+
 def _make_sample_jobs(count: int, with_salary: bool = True, country: str = "IN") -> list[dict[str, Any]]:
     jobs: list[dict[str, Any]] = []
     employers = ["Acme Tech", "Beta Analytics", "Gamma Systems", "Delta Corp", "Epsilon Labs"]
@@ -229,6 +238,7 @@ def _mock_jsearch_returning(monkeypatch: pytest.MonkeyPatch, jobs_by_call: list[
 
 def test_clear_request_skips_pause_and_outputs_valid_brief(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "10")
+    monkeypatch.setenv("ENABLE_EMBEDDINGS", "false")
     sample = _make_sample_jobs(12, with_salary=True, country="IN")
     # Inject 2 duplicates to prove deduplication runs cleanly
     sample_with_dupes = sample + [sample[0], sample[1]]
@@ -246,6 +256,9 @@ def test_clear_request_skips_pause_and_outputs_valid_brief(monkeypatch: pytest.M
     assert brief.run_notes.questions_and_answers == []
     assert brief.compensation.disclosed_postings == 12
     assert brief.compensation.median_salary is not None
+    assert len(brief.knowledge_graph.get("nodes", [])) > 1
+    assert len(brief.title_clusters) >= 1
+    assert sum(brief.recency.values()) == 12
     # Postgres from LLM + SQL/Python/Excel/PowerBI from deterministic extractor
     skill_names = {s.name for s in brief.top_skills}
     assert {"SQL", "Python", "PostgreSQL", "Power BI"}.issubset(skill_names)
@@ -438,8 +451,140 @@ def test_intake_guard_overrides_lenient_llm_on_vague_role_or_broad_region() -> N
 
 def test_cli_reports_missing_api_keys_cleanly(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("GOOGLE_API_KEY_FALLBACK", "")
     monkeypatch.setenv("OPENWEBNINJA_API_KEY", "")
+    monkeypatch.setenv("ADZUNA_APP_ID", "")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "")
     exit_code = cli_main.main(["Data Analyst, Bangalore"])
     captured = capsys.readouterr()
     assert exit_code == 1
     assert "Configuration Error" in captured.err
+
+
+def test_strict_clarify_pauses_when_mode_or_experience_missing() -> None:
+    from app.nodes.intake import intake_request
+
+    res = intake_request(
+        {"raw_request": "Data Analyst, Bangalore", "strict_clarify": True},
+        llm=FakeLLM(),
+    )
+    assert res["is_clear"] is False
+    assert any("work arrangement" in q.lower() for q in res["clarifying_questions"])
+    assert any("experience" in q.lower() for q in res["clarifying_questions"])
+
+
+def test_plan_approval_interrupt_and_custom_query_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "5")
+    monkeypatch.setenv("ENABLE_EMBEDDINGS", "false")
+    sample = _make_sample_jobs(6, with_salary=True, country="IN")
+    seen_queries: list[str] = []
+
+    def fake_tool_func(**kwargs: Any) -> dict[str, Any]:
+        seen_queries.append(str(kwargs.get("query") or ""))
+        return {"query": kwargs.get("query"), "jobs": sample, "count": len(sample), "error": None}
+
+    monkeypatch.setattr(jobs_api.search_jobs_jsearch, "func", fake_tool_func)
+
+    graph = build_graph(llm=FakeLLM())
+    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+
+    paused = graph.invoke(
+        {"raw_request": "Data Analyst, Bangalore", "require_plan_approval": True},
+        config=config,
+    )
+    assert "__interrupt__" in paused
+    first_intr = paused["__interrupt__"][0]
+    payload = getattr(first_intr, "value", first_intr)
+    assert payload["type"] == "approve_plan"
+    assert "search_plan" in payload
+
+    resumed = graph.invoke(
+        Command(resume='{"primary_query": "Founding Data Analyst Bangalore", "alternative_queries": []}'),
+        config=config,
+    )
+    assert "__interrupt__" not in resumed
+    assert resumed["plan_approved"] is True
+    assert "Founding Data Analyst Bangalore" in seen_queries
+
+
+def test_include_startups_adds_startup_query_and_board_search(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.nodes.fetching import fetch_postings
+    from app.nodes.planning import plan_search
+
+    monkeypatch.setenv("TAVILY_API_KEY", "tvly-test")
+    monkeypatch.setenv("ENABLE_EMBEDDINGS", "false")
+
+    planned = plan_search(
+        {"role": "Data Analyst", "location": "Bangalore", "country": "in", "include_startups": True},
+        llm=FakeLLM(),
+    )
+    alts = planned["search_plan"]["alternative_queries"]
+    assert any("startup" in q.lower() for q in alts)
+
+    sample = _make_sample_jobs(6, with_salary=True, country="IN")
+    monkeypatch.setattr(
+        jobs_api.search_jobs_jsearch,
+        "func",
+        lambda **kwargs: {"query": kwargs.get("query"), "jobs": sample, "count": len(sample), "error": None},
+    )
+    bench_calls: list[dict[str, Any]] = []
+
+    def fake_bench(**kwargs: Any) -> dict[str, Any]:
+        bench_calls.append(kwargs)
+        return {
+            "results": [{"title": "YC Startup Hiring", "url": "https://ycombinator.com/jobs", "snippet": "Seed startup", "source": "tavily"}],
+            "source": "tavily",
+            "error": None,
+        }
+
+    monkeypatch.setattr(jobs_api.search_market_benchmarks, "func", fake_bench)
+
+    fetched = fetch_postings(
+        {
+            "role": "Data Analyst",
+            "location": "Bangalore",
+            "country": "in",
+            "include_startups": True,
+            "search_plan": planned["search_plan"],
+        },
+        llm=FakeLLM(),
+    )
+    assert len(fetched.get("web_benchmarks") or []) >= 1
+    assert any(c.get("include_domains") and "wellfound.com" in c["include_domains"] for c in bench_calls)
+
+
+def test_long_term_memory_store_persists_preferences_across_threads(monkeypatch: pytest.MonkeyPatch) -> None:
+    from langgraph.store.memory import InMemoryStore
+    from app.memory import save_user_preferences, load_user_preferences
+
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "5")
+    monkeypatch.setenv("ENABLE_EMBEDDINGS", "false")
+    sample = _make_sample_jobs(6, with_salary=True, country="IN")
+    _mock_jsearch_returning(monkeypatch, [{"query": "q", "jobs": sample, "count": 6, "error": None}])
+
+    store = InMemoryStore()
+    save_user_preferences(
+        store,
+        "recruiter-alice",
+        {
+            "preferred_currency": "INR",
+            "preferred_work_mode": "remote",
+            "preferred_experience": "2-6 years",
+            "include_startups": True,
+        },
+    )
+    graph = build_graph(llm=FakeLLM(), store=store)
+
+    # Fresh thread_id with strict_clarify=True skips pause because Store remembers work_mode & experience!
+    cfg = {"configurable": {"thread_id": str(uuid.uuid4()), "user_id": "recruiter-alice"}}
+    res = graph.invoke(
+        {"raw_request": "Data Analyst, Bangalore", "strict_clarify": True},
+        config=cfg,
+    )
+    assert "__interrupt__" not in res
+    assert res["work_mode"] == "remote"
+    assert res["experience"] == "2-6 years"
+    assert any("LangGraph Store" in a for a in res.get("assumptions") or [])
+
+    updated_prefs = load_user_preferences(store, "recruiter-alice")
+    assert "Data Analyst (Bangalore)" in updated_prefs.get("recent_roles", [])

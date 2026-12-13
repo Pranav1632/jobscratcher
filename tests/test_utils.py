@@ -12,9 +12,21 @@ from app.utils.skills import canonicalize_skill, extract_skills_from_text
 
 def test_config_missing_keys_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("GOOGLE_API_KEY_FALLBACK", "")
     monkeypatch.setenv("OPENWEBNINJA_API_KEY", "your_openwebninja_api_key_here")
+    monkeypatch.setenv("ADZUNA_APP_ID", "")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "")
     with pytest.raises(ConfigurationError, match="Missing required API key"):
         get_settings(require_keys=True)
+
+
+def test_config_fallback_gemini_key_accepted(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("GOOGLE_API_KEY_FALLBACK", "fallback-only-key")
+    monkeypatch.setenv("OPENWEBNINJA_API_KEY", "test-ninja-key")
+    s = get_settings(require_keys=True)
+    assert s.google_api_key == "fallback-only-key"
+    assert s.google_api_key_fallback == "fallback-only-key"
 
 
 def test_config_invalid_int_raises(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -223,3 +235,78 @@ def test_fuzzy_deduplication_handles_suffixes_and_preserves_seniority() -> None:
     ]
     unique = deduplicate_jobs(jobs)
     assert [j["job_id"] for j in unique] == ["j1", "j3", "j4"]
+
+
+def test_semantic_relevance_and_knowledge_graph(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.utils.embeddings import score_semantic_relevance
+    from app.utils.knowledge_graph import build_talent_knowledge_graph
+
+    monkeypatch.setenv("ENABLE_EMBEDDINGS", "false")
+    jobs = [
+        {
+            "job_id": "1",
+            "job_title": "Data Analyst",
+            "employer_name": "Acme Tech",
+            "job_description": "SQL and Python analytics role.",
+        },
+        {
+            "job_id": "2",
+            "job_title": "Business Data Analyst",
+            "employer_name": "Beta Analytics",
+            "job_description": "Power BI and SQL reporting.",
+        },
+    ]
+    sem = score_semantic_relevance("Data Analyst", "Bangalore", jobs, allow_remote_embeddings=False)
+    assert sem["method"] == "tfidf-cosine"
+    assert set(sem["scores"].keys()) == {"1", "2"}
+    assert len(sem["title_clusters"]) == 2
+
+    kg = build_talent_knowledge_graph(
+        role="Data Analyst",
+        location="Bangalore",
+        jobs=jobs,
+        skills_by_job={"1": ["SQL", "Python"], "2": ["SQL", "Power BI"]},
+        top_skills=[{"name": "SQL", "count": 2}, {"name": "Python", "count": 1}],
+        top_employers=[{"name": "Acme Tech", "count": 1}],
+        title_clusters=sem["title_clusters"],
+    )
+    categories = {n["category"] for n in kg["nodes"]}
+    assert {"role", "title", "skill", "employer"}.issubset(categories)
+    assert any(e["relation"] == "demands_skill" for e in kg["edges"])
+
+
+def test_noise_cleanup_employers_experience_and_web_snippets() -> None:
+    from app.nodes.analysis import _has_extreme_experience_mismatch, _is_valid_employer
+    from app.schemas.report import CompensationSummary, HiringOutlook, MarketBrief, Recommendations, RunNotes
+    from app.tools.jobs_api import _clean_web_snippet
+
+    assert _is_valid_employer("Dassault Systèmes") is True
+    assert _is_valid_employer("Important Company of the Sector") is False
+    assert _is_valid_employer("Confidential Company") is False
+    assert _is_valid_employer("Unknown") is False
+
+    assert _has_extreme_experience_mismatch("Engineer Principal, Artificial Intelligence 14+ Years", "2-6 years") is True
+    assert _has_extreme_experience_mismatch("AI/ML Engineer (3-5 Years)", "2-6 years") is False
+
+    cleaned = _clean_web_snippet("# Heading\n| Col1 | Col2 |\n|---|---|\n skill iconPython Engineer Pune India")
+    assert "#" not in cleaned
+    assert "---" not in cleaned
+    assert "skill icon" not in cleaned.lower()
+
+    brief = MarketBrief(
+        role="AI/ML Engineer",
+        location="Pune",
+        summary="Test summary.",
+        compensation=CompensationSummary(currency="INR", disclosed_postings=0, disclosure_rate_pct=0.0),
+        web_benchmarks=[
+            {"title": "Market Salary Summary", "url": "", "snippet": "INR 18L median.", "source": "tavily-summary"},
+            {"title": "Market Salary Summary", "url": "", "snippet": "Duplicate.", "source": "tavily-summary"},
+        ],
+        recommendations=Recommendations(suggested_title="AI/ML Engineer", salary_band="Undisclosed"),
+        hiring_outlook=HiringOutlook(status="Competitive", reason="Moderate demand."),
+        run_notes=RunNotes(postings_fetched=5, postings_analysed=5, search_retries=0),
+    )
+    md = brief.to_markdown()
+    assert "**Market Salary Summary**" in md
+    assert "[](" not in md
+    assert md.count("Market Salary Summary") == 1

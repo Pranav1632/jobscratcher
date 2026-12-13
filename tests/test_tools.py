@@ -20,7 +20,10 @@ def _set_valid_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_jsearch_missing_api_key_returns_structured_error(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("GOOGLE_API_KEY_FALLBACK", "")
     monkeypatch.setenv("OPENWEBNINJA_API_KEY", "")
+    monkeypatch.setenv("ADZUNA_APP_ID", "")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "")
     res = jobs_api.search_jobs_jsearch.invoke({"query": "Data Analyst in Bangalore"})
     assert res["count"] == 0
     assert res["jobs"] == []
@@ -140,3 +143,71 @@ def test_jsearch_malformed_json_payload(monkeypatch: pytest.MonkeyPatch) -> None
     res = jobs_api.search_jobs_jsearch.invoke({"query": "Data Analyst in Austin"})
     assert res["count"] == 0
     assert "unexpected 'data' format" in res["error"].lower()
+
+
+def test_adzuna_fallback_and_missing_creds(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ADZUNA_APP_ID", "")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "")
+    no_creds = jobs_api.search_adzuna_jobs.invoke({"what": "Data Analyst", "where": "Bangalore", "country": "in"})
+    assert no_creds["count"] == 0
+    assert "not configured" in no_creds["error"].lower()
+
+    monkeypatch.setenv("ADZUNA_APP_ID", "adz-id")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "adz-key")
+    mock_resp = MagicMock(status_code=200)
+    mock_resp.raise_for_status = MagicMock()
+    mock_resp.json.return_value = {
+        "results": [
+            {
+                "id": "99",
+                "title": "Data Analyst",
+                "company": {"display_name": "Adzuna Corp"},
+                "location": {"area": ["India", "Karnataka", "Bangalore"]},
+                "salary_min": 800000,
+                "salary_max": 1100000,
+                "description": "SQL and Python",
+                "redirect_url": "https://adzuna.example.com/99",
+            }
+        ]
+    }
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value.get.return_value = mock_resp
+    monkeypatch.setattr(jobs_api.httpx, "Client", lambda **_: mock_client)
+
+    ok = jobs_api.search_adzuna_jobs.invoke({"what": "Data Analyst", "where": "Bangalore", "country": "in"})
+    assert ok["error"] is None
+    assert ok["count"] == 1
+    assert ok["jobs"][0]["job_id"] == "adzuna_99"
+    assert ok["jobs"][0]["job_salary_currency"] == "INR"
+
+
+def test_tavily_and_exa_benchmark_fallbacks(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TAVILY_API_KEY", "tvly-key")
+    monkeypatch.setenv("EXA_API_KEY", "")
+
+    tv_resp = MagicMock(status_code=200)
+    tv_resp.raise_for_status = MagicMock()
+    tv_resp.json.return_value = {
+        "results": [{"title": "Payscale India", "url": "https://payscale.example/da", "content": "Avg ₹9 LPA"}]
+    }
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value.post.return_value = tv_resp
+    monkeypatch.setattr(jobs_api.httpx, "Client", lambda **_: mock_client)
+
+    tv_res = jobs_api.search_market_benchmarks.invoke({"query": "Data Analyst salary Bangalore"})
+    assert tv_res["source"] == "tavily"
+    assert len(tv_res["results"]) == 1
+
+    # Switch to Exa fallback
+    monkeypatch.setenv("TAVILY_API_KEY", "")
+    monkeypatch.setenv("EXA_API_KEY", "exa-key")
+    exa_resp = MagicMock(status_code=200)
+    exa_resp.raise_for_status = MagicMock()
+    exa_resp.json.return_value = {
+        "results": [{"title": "Levels.fyi", "url": "https://levels.example/swe", "text": "Median $150k"}]
+    }
+    mock_client.__enter__.return_value.post.return_value = exa_resp
+
+    exa_res = jobs_api.search_market_benchmarks.invoke({"query": "Software Engineer salary Austin"})
+    assert exa_res["source"] == "exa"
+    assert exa_res["results"][0]["title"] == "Levels.fyi"

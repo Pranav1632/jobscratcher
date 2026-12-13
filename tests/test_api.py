@@ -18,6 +18,11 @@ def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setenv("GOOGLE_API_KEY", "test-google-key")
     monkeypatch.setenv("OPENWEBNINJA_API_KEY", "test-ninja-key")
     monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "5")
+    monkeypatch.setenv("ENABLE_EMBEDDINGS", "false")
+    monkeypatch.setenv("ADZUNA_APP_ID", "")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "")
+    monkeypatch.setenv("TAVILY_API_KEY", "")
+    monkeypatch.setenv("EXA_API_KEY", "")
 
     sample = _make_sample_jobs(8, with_salary=True, country="IN")
     monkeypatch.setattr(
@@ -73,6 +78,7 @@ def test_resume_unknown_thread_returns_404(client: TestClient) -> None:
 
 def test_missing_keys_returns_400(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("GOOGLE_API_KEY_FALLBACK", "")
     resp = client.post("/api/runs", json={"request": "Data Analyst, Bangalore"})
     assert resp.status_code == 400
     assert "Missing required API key" in resp.json()["detail"]
@@ -155,3 +161,50 @@ def test_stream_resume_unknown_thread_returns_404(client: TestClient) -> None:
         json={"answer": "Software Engineer"},
     )
     assert resp.status_code == 404
+
+
+def test_stream_plan_approval_stop_and_resume(client: TestClient) -> None:
+    start_resp = client.post(
+        "/api/runs/stream",
+        json={
+            "request": "Data Analyst, Bangalore",
+            "strict_clarify": False,
+            "require_plan_approval": True,
+            "include_startups": True,
+        },
+    )
+    assert start_resp.status_code == 200
+    events = _parse_sse_events(start_resp.text)
+    assert events[-1][0] == "paused"
+    paused = events[-1][1]
+    assert paused["pause_type"] == "approve_plan"
+    assert paused["search_plan"] is not None
+
+    resume_resp = client.post(
+        f"/api/runs/{paused['thread_id']}/resume/stream",
+        json={"answer": "approve"},
+    )
+    assert resume_resp.status_code == 200
+    resume_events = _parse_sse_events(resume_resp.text)
+    assert resume_events[-1][0] == "completed"
+    resume_nodes = [p["node"] for ev, p in resume_events if ev == "node"]
+    assert "approve_plan" in resume_nodes
+    assert "write_brief" in resume_nodes
+
+
+def test_preferences_get_and_delete_endpoints(client: TestClient) -> None:
+    start_resp = client.post(
+        "/api/runs",
+        json={"request": "Data Analyst, Bangalore", "user_id": "api-recruiter-1"},
+    )
+    assert start_resp.status_code == 200
+
+    prefs_resp = client.get("/api/preferences", params={"user_id": "api-recruiter-1"})
+    assert prefs_resp.status_code == 200
+    prefs = prefs_resp.json()["preferences"]
+    assert prefs["preferred_currency"] == "INR"
+    assert "Data Analyst (Bangalore)" in prefs["recent_roles"]
+
+    del_resp = client.delete("/api/preferences", params={"user_id": "api-recruiter-1"})
+    assert del_resp.status_code == 200
+    assert del_resp.json()["preferences"] == {}
