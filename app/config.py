@@ -13,12 +13,23 @@ class ConfigurationError(RuntimeError):
     """Raised when required runtime configuration or API credentials are missing."""
 
 
+def _clean_optional_key(name: str) -> str:
+    val = os.getenv(name, "").strip()
+    if not val or val.startswith("your_"):
+        return ""
+    return val
+
+
 @dataclass(frozen=True)
 class Settings:
-    """Application settings loaded from environment variables with Phase 1 defaults."""
+    """Application settings loaded from environment variables."""
 
     google_api_key: str
+    google_api_key_fallback: str
     gemini_model: str
+    gemini_fallback_model: str
+    gemini_embedding_model: str
+    enable_embeddings: bool
     openwebninja_api_key: str
     jsearch_endpoint: str
     jsearch_num_pages: int
@@ -26,6 +37,11 @@ class Settings:
     analysis_batch_size: int
     max_broaden_retries: int
     request_timeout_seconds: float
+    # Optional fallback & research keys
+    adzuna_app_id: str = ""
+    adzuna_app_key: str = ""
+    tavily_api_key: str = ""
+    exa_api_key: str = ""
 
 
 def _parse_int(name: str, default: int, minimum: int = 1) -> int:
@@ -54,22 +70,32 @@ def _parse_float(name: str, default: float, minimum: float = 1.0) -> float:
     return value
 
 
+def _parse_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
 def get_settings(require_keys: bool = True) -> Settings:
     """Load settings from environment variables.
 
     Args:
-        require_keys: If True, validate that API keys are configured and non-placeholder.
+        require_keys: If True, validate that primary API keys are configured and non-placeholder.
     """
     load_dotenv(override=False)
 
-    google_api_key = os.getenv("GOOGLE_API_KEY", "").strip()
-    openwebninja_api_key = os.getenv("OPENWEBNINJA_API_KEY", "").strip()
+    google_api_key = _clean_optional_key("GOOGLE_API_KEY")
+    google_api_key_fallback = _clean_optional_key("GOOGLE_API_KEY_FALLBACK")
+    openwebninja_api_key = _clean_optional_key("OPENWEBNINJA_API_KEY")
+    adzuna_app_id = _clean_optional_key("ADZUNA_APP_ID")
+    adzuna_app_key = _clean_optional_key("ADZUNA_APP_KEY")
 
     if require_keys:
         missing = []
-        if not google_api_key or google_api_key.startswith("your_"):
+        if not google_api_key and not google_api_key_fallback:
             missing.append("GOOGLE_API_KEY")
-        if not openwebninja_api_key or openwebninja_api_key.startswith("your_"):
+        if not openwebninja_api_key and not (adzuna_app_id and adzuna_app_key):
             missing.append("OPENWEBNINJA_API_KEY")
         if missing:
             raise ConfigurationError(
@@ -78,8 +104,18 @@ def get_settings(require_keys: bool = True) -> Settings:
             )
 
     return Settings(
-        google_api_key=google_api_key,
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash",
+        google_api_key=google_api_key or google_api_key_fallback,
+        google_api_key_fallback=google_api_key_fallback,
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash").strip() or "gemini-3.5-flash",
+        gemini_fallback_model=(
+            os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
+            or "gemini-3.5-flash-lite"
+        ),
+        gemini_embedding_model=(
+            os.getenv("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001").strip()
+            or "models/gemini-embedding-001"
+        ),
+        enable_embeddings=_parse_bool("ENABLE_EMBEDDINGS", True),
         openwebninja_api_key=openwebninja_api_key,
         jsearch_endpoint=os.getenv(
             "JSEARCH_ENDPOINT", "https://api.openwebninja.com/jsearch/search"
@@ -90,4 +126,8 @@ def get_settings(require_keys: bool = True) -> Settings:
         analysis_batch_size=_parse_int("ANALYSIS_BATCH_SIZE", 25, minimum=1),
         max_broaden_retries=_parse_int("MAX_BROADEN_RETRIES", 2, minimum=0),
         request_timeout_seconds=_parse_float("REQUEST_TIMEOUT_SECONDS", 20.0, minimum=1.0),
+        adzuna_app_id=adzuna_app_id,
+        adzuna_app_key=adzuna_app_key,
+        tavily_api_key=_clean_optional_key("TAVILY_API_KEY"),
+        exa_api_key=_clean_optional_key("EXA_API_KEY"),
     )

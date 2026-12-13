@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
+import re
 from typing import Any, Literal
 
 import httpx
@@ -129,6 +131,14 @@ def search_jobs_jsearch(
     except ConfigurationError as exc:
         return {"query": clean_query, "jobs": [], "count": 0, "error": str(exc)}
 
+    if not settings.openwebninja_api_key:
+        return {
+            "query": clean_query,
+            "jobs": [],
+            "count": 0,
+            "error": "OPENWEBNINJA_API_KEY is not configured; falling back to secondary providers.",
+        }
+
     effective_num_pages = max(1, min(num_pages or settings.jsearch_num_pages, settings.jsearch_num_pages))
     params: dict[str, Any] = {
         "query": clean_query,
@@ -145,6 +155,7 @@ def search_jobs_jsearch(
             "tool",
             f"GET JSearch: '{clean_query}' (country={params['country']}, date={params['date_posted']})",
             node="fetch_postings",
+            detail=f"REQ GET {settings.jsearch_endpoint}\nParams: {json.dumps(params)}",
         )
         payload = _execute_jsearch_request(
             endpoint=settings.jsearch_endpoint,
@@ -163,10 +174,15 @@ def search_jobs_jsearch(
                 "error": "JSearch API returned unexpected 'data' format.",
             }
         compact = [_compact_posting(item) for item in raw_list if isinstance(item, dict)]
+        sample_preview = [
+            f"{j.get('job_title', '?')} @ {j.get('employer_name', '?')} ({j.get('job_city') or j.get('job_country') or '?'})"
+            for j in compact[:3]
+        ]
         emit_trace(
             "tool",
             f"JSearch returned {len(compact)} posting(s) for '{clean_query}'",
             node="fetch_postings",
+            detail=f"RES count={len(compact)} | status={payload.get('status', 'ok')} | sample={json.dumps(sample_preview)}",
         )
         return {"query": clean_query, "jobs": compact, "count": len(compact), "error": None}
 
@@ -209,3 +225,218 @@ def search_jobs_jsearch(
         msg = f"Unexpected JSearch tool failure for '{clean_query}': {exc}"
         logger.exception(msg)
         return {"query": clean_query, "jobs": [], "count": 0, "error": msg}
+
+
+def _compact_adzuna_posting(raw: dict[str, Any], country: str) -> dict[str, Any]:
+    loc = raw.get("location") if isinstance(raw.get("location"), dict) else {}
+    area = loc.get("area") if isinstance(loc.get("area"), list) else []
+    company = raw.get("company") if isinstance(raw.get("company"), dict) else {}
+    currency = {"in": "INR", "us": "USD", "ca": "CAD", "gb": "GBP", "au": "AUD"}.get(country, "USD")
+    return {
+        "job_id": f"adzuna_{raw.get('id') or ''}",
+        "job_title": str(raw.get("title") or "").strip(),
+        "employer_name": str(company.get("display_name") or "Unknown").strip() or "Unknown",
+        "job_city": str(area[-1] if area else loc.get("display_name") or "").strip(),
+        "job_state": str(area[1] if len(area) > 1 else "").strip(),
+        "job_country": country.upper(),
+        "job_is_remote": "remote" in str(raw.get("title") or "").lower(),
+        "job_posted_at_datetime_utc": raw.get("created"),
+        "job_apply_link": str(raw.get("redirect_url") or "").strip(),
+        "job_min_salary": raw.get("salary_min"),
+        "job_max_salary": raw.get("salary_max"),
+        "job_salary_currency": currency,
+        "job_salary_period": "YEAR",
+        "job_required_skills": [],
+        "job_description": str(raw.get("description") or "")[:2500],
+    }
+
+
+@tool("search_adzuna_jobs")
+def search_adzuna_jobs(
+    what: str,
+    where: str = "",
+    country: str = "us",
+    max_days_old: int = 30,
+    page: int = 1,
+) -> dict[str, Any]:
+    """Fallback jobs search using the Adzuna public API when ADZUNA_APP_ID/APP_KEY are configured."""
+    settings = get_settings(require_keys=False)
+    if not settings.adzuna_app_id or not settings.adzuna_app_key:
+        return {"query": what, "jobs": [], "count": 0, "error": "Adzuna credentials not configured."}
+
+    cc = (country or "us").lower()[:2]
+    url = f"https://api.adzuna.com/v1/api/jobs/{cc}/search/{max(1, page)}"
+    params: dict[str, Any] = {
+        "app_id": settings.adzuna_app_id,
+        "app_key": settings.adzuna_app_key,
+        "what": what.strip(),
+        "results_per_page": 20,
+        "max_days_old": max(1, max_days_old),
+    }
+    if where.strip():
+        params["where"] = where.strip()
+
+    try:
+        sanitized_params = {k: v for k, v in params.items() if k not in {"app_id", "app_key"}}
+        emit_trace(
+            "tool",
+            f"Fallback GET Adzuna ({cc}): '{what}' in '{where}'",
+            node="fetch_postings",
+            detail=f"REQ GET {url}\nParams: {json.dumps(sanitized_params)}",
+        )
+        with httpx.Client(timeout=settings.request_timeout_seconds) as client:
+            resp = client.get(url, params=params, headers={"Accept": "application/json"})
+            resp.raise_for_status()
+            payload = resp.json()
+        results = payload.get("results") or []
+        jobs = [_compact_adzuna_posting(item, cc) for item in results if isinstance(item, dict)]
+        sample_preview = [f"{j.get('job_title', '?')} @ {j.get('employer_name', '?')}" for j in jobs[:3]]
+        emit_trace(
+            "tool",
+            f"Adzuna returned {len(jobs)} posting(s)",
+            node="fetch_postings",
+            detail=f"RES count={len(jobs)} | sample={json.dumps(sample_preview)}",
+        )
+        return {"query": what, "jobs": jobs, "count": len(jobs), "error": None}
+    except Exception as exc:
+        msg = f"Adzuna fallback error for '{what}': {exc}"
+        logger.warning(msg)
+        return {"query": what, "jobs": [], "count": 0, "error": msg}
+
+
+def _clean_web_snippet(text: str, max_len: int = 240) -> str:
+    """Strip noisy scraped markdown tables/headings/UI labels and trim at a word boundary."""
+    cleaned = str(text or "")
+    # Remove markdown separator rows (|---|---|) and heading hashes (#, ##)
+    cleaned = re.sub(r"(?m)^\s*\|?[\s:\-|]+\|\s*$", " ", cleaned)
+    cleaned = re.sub(r"(?m)^#{1,6}\s+", "", cleaned)
+    # Remove common scraped job-board DOM chrome like "skill iconPython", "company logo", "[...]"
+    cleaned = re.sub(r"\bskill\s*icon(?=[a-zA-Z\s]|$)", " ", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bcompany\s*logo(?=[a-zA-Z\s]|$)", " ", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\[\s*\.\.\.\s*\]", " ", cleaned)
+    cleaned = cleaned.replace("|", " · ")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if len(cleaned) <= max_len:
+        return cleaned
+    cut = cleaned[:max_len].rsplit(" ", 1)[0].rstrip(" ,;:-·")
+    return f"{cut}..." if cut else cleaned[:max_len]
+
+
+@tool("search_market_benchmarks")
+def search_market_benchmarks(
+    query: str,
+    max_results: int = 3,
+    include_domains: list[str] | None = None,
+) -> dict[str, Any]:
+    """Search public web salary benchmarks or startup job boards via Tavily or Exa when configured."""
+    settings = get_settings(require_keys=False)
+    clean_q = (query or "").strip()
+    if not clean_q:
+        return {"results": [], "source": None, "error": "Empty benchmark query."}
+
+    domains = [d.strip() for d in (include_domains or []) if isinstance(d, str) and d.strip()]
+
+    if settings.tavily_api_key:
+        try:
+            tavily_req: dict[str, Any] = {
+                "query": clean_q,
+                "search_depth": "basic",
+                "include_answer": True,
+                "max_results": max(1, min(max_results, 5)),
+            }
+            if domains:
+                tavily_req["include_domains"] = domains
+            emit_trace(
+                "tool",
+                f"Web Search (Tavily): '{clean_q}'",
+                node="fetch_postings",
+                detail=f"REQ POST https://api.tavily.com/search\nBody: {json.dumps(tavily_req)}",
+            )
+            with httpx.Client(timeout=settings.request_timeout_seconds) as client:
+                resp = client.post(
+                    "https://api.tavily.com/search",
+                    json={"api_key": settings.tavily_api_key, **tavily_req},
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+            items: list[dict[str, str]] = []
+            if payload.get("answer"):
+                ans_clean = _clean_web_snippet(str(payload["answer"]), max_len=280)
+                if ans_clean:
+                    items.append(
+                        {
+                            "title": "Startup & Board Summary" if domains else "Market Salary Summary",
+                            "url": "",
+                            "snippet": ans_clean,
+                            "source": "tavily-summary",
+                        }
+                    )
+            for r in (payload.get("results") or []):
+                if isinstance(r, dict):
+                    snip = _clean_web_snippet(str(r.get("content") or ""), max_len=240)
+                    title = str(r.get("title") or "").strip()
+                    if snip or title:
+                        items.append(
+                            {
+                                "title": title,
+                                "url": str(r.get("url") or "").strip(),
+                                "snippet": snip,
+                                "source": "tavily",
+                            }
+                        )
+            if items:
+                emit_trace(
+                    "tool",
+                    f"Tavily returned {len(items)} item(s)",
+                    node="fetch_postings",
+                    detail=f"RES titles={json.dumps([i['title'][:60] for i in items[:3]])}",
+                )
+                return {"results": items, "source": "tavily", "error": None}
+        except Exception as exc:
+            logger.warning("Tavily benchmark search failed, trying Exa fallback: %s", exc)
+
+    if settings.exa_api_key:
+        try:
+            exa_req: dict[str, Any] = {
+                "query": clean_q,
+                "numResults": max(1, min(max_results, 5)),
+                "contents": {"text": {"maxCharacters": 320}},
+            }
+            if domains:
+                exa_req["includeDomains"] = domains
+            emit_trace(
+                "tool",
+                f"Web Search (Exa): '{clean_q}'",
+                node="fetch_postings",
+                detail=f"REQ POST https://api.exa.ai/search\nBody: {json.dumps(exa_req)}",
+            )
+            with httpx.Client(timeout=settings.request_timeout_seconds) as client:
+                resp = client.post(
+                    "https://api.exa.ai/search",
+                    headers={"x-api-key": settings.exa_api_key, "Content-Type": "application/json"},
+                    json=exa_req,
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+            items = [
+                {
+                    "title": str(r.get("title") or "").strip(),
+                    "url": str(r.get("url") or "").strip(),
+                    "snippet": _clean_web_snippet(str(r.get("text") or ""), max_len=240),
+                    "source": "exa",
+                }
+                for r in (payload.get("results") or [])
+                if isinstance(r, dict)
+            ]
+            emit_trace(
+                "tool",
+                f"Exa returned {len(items)} item(s)",
+                node="fetch_postings",
+                detail=f"RES titles={json.dumps([i['title'][:60] for i in items[:3]])}",
+            )
+            return {"results": items, "source": "exa", "error": None}
+        except Exception as exc:
+            logger.warning("Exa benchmark search failed: %s", exc)
+            return {"results": [], "source": "exa", "error": str(exc)}
+
+    return {"results": [], "source": None, "error": None}

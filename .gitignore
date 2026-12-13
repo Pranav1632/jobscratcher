@@ -13,3 +13,4 @@ frontend/.next/
 frontend/.env.local
 frontend/out/
 frontend/next-env.d.ts
+*.tsbuildinfo

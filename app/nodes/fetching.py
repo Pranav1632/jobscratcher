@@ -1,7 +1,8 @@
-"""Fetching node: binds the JSearch @tool to Gemini so the model drives tool calls."""
+"""Fetching node: binds JSearch (plus Adzuna & Tavily/Exa fallbacks) to Gemini."""
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any
 
@@ -10,19 +11,21 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from app.config import get_settings
 from app.llm import get_chat_model
 from app.state import AgentState
-from app.tools.jobs_api import search_jobs_jsearch
+from app.tools.jobs_api import search_adzuna_jobs, search_jobs_jsearch, search_market_benchmarks
 from app.tracing import emit_trace
 
 logger = logging.getLogger(__name__)
 
 
 def fetch_postings(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
-    """Bind `search_jobs_jsearch` to the LLM, let it emit tool calls, and execute them safely."""
+    """Bind `search_jobs_jsearch` to the LLM, run tool calls, and invoke fallbacks if needed."""
     settings = get_settings(require_keys=False)
     plan = state.get("search_plan") or {}
     tried = set(state.get("tried_queries") or [])
 
-    primary_query = str(plan.get("primary_query") or f"{state.get('role', '')} in {state.get('location', '')}").strip()
+    role = str(state.get("role") or "").strip()
+    location = str(state.get("location") or "").strip()
+    primary_query = str(plan.get("primary_query") or f"{role} in {location}").strip()
     alt_queries = [str(q).strip() for q in (plan.get("alternative_queries") or []) if str(q).strip()]
     planned_queries = [q for q in [primary_query, *alt_queries] if q and q not in tried][:2]
 
@@ -36,27 +39,72 @@ def fetch_postings(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
     if planned_queries:
         try:
             emit_trace("llm", "Asking Gemini to bind and emit JSearch @tool calls...", node="fetch_postings")
-            model = llm or get_chat_model(temperature=0.0)
-            model_with_tools = model.bind_tools([search_jobs_jsearch])
-            ai_msg = model_with_tools.invoke(
-                [
-                    SystemMessage(
-                        content=(
-                            "You are executing a job search plan. Call `search_jobs_jsearch` for the planned "
-                            "queries below that have not been tried yet. Do not repeat already-tried queries."
+            model = llm or get_chat_model()
+            try:
+                model_with_tools = model.bind_tools([search_jobs_jsearch])
+                ai_msg = model_with_tools.invoke(
+                    [
+                        SystemMessage(
+                            content=(
+                                "You are executing a job search plan. Call `search_jobs_jsearch` once for each planned "
+                                "query listed below, passing the exact `country`, `date_posted`, `num_pages`, and `remote_jobs_only` parameters. "
+                                "Do not repeat already-tried queries and do not reply with prose."
+                            )
+                        ),
+                        HumanMessage(
+                            content=(
+                                f"Queries to run: {planned_queries}\n"
+                                f"Country: {country}\n"
+                                f"date_posted: {date_posted}\n"
+                                f"num_pages: {settings.jsearch_num_pages}\n"
+                                f"remote_jobs_only: {remote_only}"
+                            )
+                        ),
+                    ]
+                )
+            except Exception as primary_exc:
+                if llm is None:
+                    fallbacks: list[tuple[str, str, str]] = []
+                    if settings.gemini_fallback_model:
+                        fallbacks.append((settings.gemini_fallback_model, settings.google_api_key, settings.gemini_fallback_model))
+                    if settings.google_api_key_fallback and settings.google_api_key_fallback != settings.google_api_key:
+                        fallbacks.append((settings.gemini_model, settings.google_api_key_fallback, f"fallback key ({settings.gemini_model})"))
+
+                    ai_msg = None
+                    last_err: Exception = primary_exc
+                    for fb_model_name, fb_key, label in fallbacks:
+                        emit_trace(
+                            "retry",
+                            f"Tool-binding falling back to {label}",
+                            node="fetch_postings",
+                            detail=str(last_err)[:120],
                         )
-                    ),
-                    HumanMessage(
-                        content=(
-                            f"Queries to run: {planned_queries}\n"
-                            f"Country: {country}\n"
-                            f"date_posted: {date_posted}\n"
-                            f"num_pages: {settings.jsearch_num_pages}\n"
-                            f"remote_jobs_only: {remote_only}"
-                        )
-                    ),
-                ]
-            )
+                        try:
+                            fb_model = get_chat_model(model_name=fb_model_name, api_key=fb_key)
+                            ai_msg = fb_model.bind_tools([search_jobs_jsearch]).invoke(
+                                [
+                                    SystemMessage(
+                                        content=(
+                                            "Call `search_jobs_jsearch` once for each planned query listed below with exact parameters."
+                                        )
+                                    ),
+                                    HumanMessage(
+                                        content=(
+                                            f"Queries to run: {planned_queries}\nCountry: {country}\n"
+                                            f"date_posted: {date_posted}\nnum_pages: {settings.jsearch_num_pages}\n"
+                                            f"remote_jobs_only: {remote_only}"
+                                        )
+                                    ),
+                                ]
+                            )
+                            break
+                        except Exception as fb_exc:
+                            last_err = fb_exc
+                    if ai_msg is None:
+                        raise last_err
+                else:
+                    raise primary_exc
+
             raw_tool_calls = getattr(ai_msg, "tool_calls", None) or []
             for tc in raw_tool_calls:
                 args = tc.get("args") if isinstance(tc, dict) else getattr(tc, "args", None)
@@ -82,6 +130,15 @@ def fetch_postings(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
     fetched_jobs: list[dict[str, Any]] = []
     newly_tried: list[str] = []
     errors: list[str] = []
+    assumptions: list[str] = []
+
+    if tool_calls_to_run:
+        emit_trace(
+            "info",
+            f"Prepared {len(tool_calls_to_run)} @tool invocation(s)",
+            node="fetch_postings",
+            detail=f"Args: {json.dumps(tool_calls_to_run)}",
+        )
 
     for args in tool_calls_to_run:
         q = str(args.get("query") or "").strip()
@@ -103,8 +160,77 @@ def fetch_postings(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
             logger.exception(msg)
             errors.append(msg)
 
-    return {
+    # Secondary fallback 1: Adzuna Jobs API if JSearch returned 0 jobs and Adzuna keys exist
+    if not fetched_jobs and settings.adzuna_app_id and settings.adzuna_app_key:
+        what_q = role or primary_query
+        try:
+            adz_res = search_adzuna_jobs.invoke(
+                {"what": what_q, "where": location, "country": country, "max_days_old": 30, "page": 1}
+            )
+            if isinstance(adz_res, dict):
+                if adz_res.get("error"):
+                    errors.append(str(adz_res["error"]))
+                adz_jobs = adz_res.get("jobs") or []
+                if adz_jobs:
+                    fetched_jobs.extend(adz_jobs)
+                    assumptions.append("Used Adzuna API as secondary jobs fallback after JSearch returned 0 postings.")
+        except Exception as exc:
+            errors.append(f"Adzuna fallback failed: {exc}")
+
+    # Secondary fallback 2: Tavily / Exa public salary benchmarks & startup board signals when keys exist & not yet fetched
+    benchmarks: list[dict[str, Any]] = []
+    has_benchmarks = bool(state.get("web_benchmarks"))
+    if not has_benchmarks and (settings.tavily_api_key or settings.exa_api_key):
+        has_any_salary = any(
+            j.get("job_min_salary") is not None or j.get("job_max_salary") is not None
+            for j in fetched_jobs
+        )
+        if not fetched_jobs or not has_any_salary:
+            try:
+                bench_res = search_market_benchmarks.invoke(
+                    {"query": f"{role} salary and hiring demand in {location} 2026", "max_results": 3}
+                )
+                if isinstance(bench_res, dict) and bench_res.get("results"):
+                    benchmarks.extend(bench_res["results"])
+                    src = bench_res.get("source") or "web"
+                    assumptions.append(
+                        f"Included external web benchmarks via {src} (tagged Low directional confidence; not counted as job postings)."
+                    )
+            except Exception as exc:
+                logger.warning("Benchmark search skipped due to error: %s", exc)
+
+        if state.get("include_startups"):
+            try:
+                startup_res = search_market_benchmarks.invoke(
+                    {
+                        "query": f"{role} hiring startup jobs {location}",
+                        "max_results": 3,
+                        "include_domains": [
+                            "wellfound.com",
+                            "ycombinator.com",
+                            "cutshort.io",
+                            "instahyre.com",
+                            "boards.greenhouse.io",
+                            "jobs.lever.co",
+                            "jobs.ashbyhq.com",
+                        ],
+                    }
+                )
+                if isinstance(startup_res, dict) and startup_res.get("results"):
+                    benchmarks.extend(startup_res["results"])
+                    assumptions.append(
+                        "Queried startup ATS & startup boards (Wellfound/YC/Greenhouse/Lever/Ashby/Cutshort) to supplement enterprise job aggregators."
+                    )
+            except Exception as exc:
+                logger.warning("Startup web benchmark search skipped due to error: %s", exc)
+
+    out: dict[str, Any] = {
         "raw_jobs": fetched_jobs,
         "tried_queries": newly_tried,
         "api_errors": errors,
     }
+    if benchmarks:
+        out["web_benchmarks"] = benchmarks
+    if assumptions:
+        out["assumptions"] = assumptions
+    return out
