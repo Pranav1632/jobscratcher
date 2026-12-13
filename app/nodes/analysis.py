@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections import Counter
 from datetime import datetime, timezone
 from typing import Any
@@ -14,6 +15,8 @@ from app.llm import get_chat_model, invoke_structured_with_retry
 from app.schemas.pipeline import BatchAnalysisResult
 from app.state import AgentState, BatchAnalysisInput
 from app.tracing import emit_trace
+from app.utils.embeddings import score_semantic_relevance
+from app.utils.knowledge_graph import build_talent_knowledge_graph
 from app.utils.skills import canonicalize_skill, extract_skills_from_text
 
 logger = logging.getLogger(__name__)
@@ -31,11 +34,64 @@ def _confidence_tag(count: int, total: int) -> str:
     return "Low"
 
 
+_PLACEHOLDER_EMPLOYER_EXACT = {
+    "",
+    "unknown",
+    "confidential",
+    "confidential company",
+    "undisclosed",
+    "anonymous",
+    "not disclosed",
+    "n/a",
+    "na",
+    "none",
+    "important company of the sector",
+}
+
+_PLACEHOLDER_EMPLOYER_SUBSTRINGS = (
+    "important company of the sector",
+    "confidential company",
+    "name not disclosed",
+    "company undisclosed",
+    "hiring for a client",
+    "client of ",
+)
+
+
+def _is_valid_employer(name: str) -> bool:
+    clean = (name or "").strip().lower()
+    if clean in _PLACEHOLDER_EMPLOYER_EXACT:
+        return False
+    return not any(marker in clean for marker in _PLACEHOLDER_EMPLOYER_SUBSTRINGS)
+
+
+def _has_extreme_experience_mismatch(title: str, target_experience: str | None) -> bool:
+    """Filter clear seniority outliers (e.g., 14+ yrs Principal/Director when hiring 2-6 yrs)."""
+    if not target_experience or not title:
+        return False
+    target_nums = [int(n) for n in re.findall(r"\d+", str(target_experience))]
+    if not target_nums:
+        return False
+    target_max = max(target_nums)
+
+    low_title = title.lower()
+    title_years = [int(n) for n in re.findall(r"(\d+)\s*\+?\s*(?:years?|yrs?)\b", low_title)]
+    if title_years and max(title_years) > target_max + 4:
+        return True
+
+    if target_max <= 6 and any(w in low_title for w in ("principal", "director", "vp ", "vice president", "head of ")):
+        return True
+    if min(target_nums) >= 4 and any(w in low_title for w in ("intern", "internship", "fresher", "trainee")):
+        return True
+    return False
+
+
 def analyze_batch(batch: BatchAnalysisInput, llm: Any | None = None) -> dict[str, Any]:
     """Process one chunk of postings: deterministic skill match + compact LLM extraction."""
     jobs_slice = batch.get("jobs_slice") or []
     role = batch.get("role") or ""
     location = batch.get("location") or ""
+    target_experience = batch.get("experience")
     batch_id = batch.get("batch_id", 0)
 
     deterministic_map: dict[str, list[str]] = {}
@@ -57,6 +113,12 @@ def analyze_batch(batch: BatchAnalysisInput, llm: Any | None = None) -> dict[str
 
     llm_map: dict[str, tuple[bool, list[str]]] = {}
     warnings: list[str] = []
+    exp_rule = (
+        f"Also set `is_relevant=False` if the posting blatantly mismatches target experience '{target_experience}' "
+        "(e.g., 12-15+ yr Principal/Director roles for mid-level, or Intern roles for senior).\n"
+        if target_experience
+        else ""
+    )
 
     if compact_items:
         try:
@@ -76,9 +138,13 @@ def analyze_batch(batch: BatchAnalysisInput, llm: Any | None = None) -> dict[str
                 [
                     SystemMessage(
                         content=(
-                            f"You are analyzing job postings for '{role}' in '{location}'. "
-                            "For each posting id, set is_relevant=False ONLY if the role is completely unrelated, "
-                            "and list concise technical/domain skills mentioned."
+                            f"You are extracting structured evidence from job postings for '{role}' in '{location}'. "
+                            "For each `job_id`:\n"
+                            "1. Set `is_relevant=False` ONLY if the posting is clearly a different profession. "
+                            + exp_rule +
+                            "2. Extract concise, canonical technical/domain skills explicitly requested "
+                            "(e.g., 'SQL', 'Python', 'PostgreSQL', 'Power BI', 'AWS', 'CI/CD', 'Docker', 'Data Analysis'). "
+                            "Avoid generic soft words ('Communication', 'Teamwork') or repeating the raw job title as a skill."
                         )
                     ),
                     HumanMessage(content=lines),
@@ -98,6 +164,8 @@ def analyze_batch(batch: BatchAnalysisInput, llm: Any | None = None) -> dict[str
     for idx, job in enumerate(jobs_slice):
         jid = str(job.get("job_id") or f"batch{batch_id}_idx{idx}")
         is_rel, llm_skills = llm_map.get(jid, (True, []))
+        if is_rel and _has_extreme_experience_mismatch(str(job.get("job_title") or ""), target_experience):
+            is_rel = False
         combined_skills = sorted(set(deterministic_map.get(jid, [])) | set(llm_skills))
         merged_records.append(
             {
@@ -193,11 +261,11 @@ def aggregate_metrics(state: AgentState) -> dict[str, Any]:
     ]
     total = len(relevant_jobs)
 
-    # 1. Employers & recency
+    # 1. Employers & recency (exclude placeholder/confidential company labels)
     emp_counts = Counter(
         str(j.get("employer_name") or "").strip()
         for j in relevant_jobs
-        if str(j.get("employer_name") or "").strip() and str(j.get("employer_name")).strip().lower() != "unknown"
+        if _is_valid_employer(str(j.get("employer_name") or ""))
     )
     top_employers = [{"name": name, "count": cnt} for name, cnt in emp_counts.most_common(5)]
     recency = _compute_recency(relevant_jobs)
@@ -227,13 +295,15 @@ def aggregate_metrics(state: AgentState) -> dict[str, Any]:
 
     # 3. Skills counted once per posting
     skill_counter: Counter[str] = Counter()
+    resolved_skills_by_job: dict[str, list[str]] = {}
     for job in relevant_jobs:
         jid = str(job.get("job_id") or "")
         job_skills = skills_by_id.get(jid)
         if job_skills is None:
             text = f"{job.get('job_title') or ''}\n{job.get('job_description') or ''}"
             job_skills = extract_skills_from_text(text, extra_skills=job.get("job_required_skills"))
-        unique_per_job = {canonicalize_skill(s) for s in job_skills if canonicalize_skill(s)}
+        unique_per_job = sorted({canonicalize_skill(s) for s in job_skills if canonicalize_skill(s)})
+        resolved_skills_by_job[jid] = unique_per_job
         for sk in unique_per_job:
             skill_counter[sk] += 1
 
@@ -246,6 +316,30 @@ def aggregate_metrics(state: AgentState) -> dict[str, Any]:
         }
         for name, cnt in skill_counter.most_common(12)
     ]
+
+    # 4. Semantic relevance clustering & Talent Knowledge Graph
+    role = str(state.get("role") or "").strip()
+    location = str(state.get("location") or "").strip()
+    emit_trace(
+        "step",
+        "Clustering title variants and building Talent Knowledge Graph...",
+        node="aggregate_metrics",
+    )
+    semantic = score_semantic_relevance(
+        role=role,
+        location=location,
+        jobs=relevant_jobs,
+        allow_remote_embeddings=total <= 60,
+    )
+    knowledge_graph = build_talent_knowledge_graph(
+        role=role,
+        location=location,
+        jobs=relevant_jobs,
+        skills_by_job=resolved_skills_by_job,
+        top_skills=top_skills,
+        top_employers=top_employers,
+        title_clusters=semantic["title_clusters"],
+    )
 
     return {
         "aggregated_metrics": {
@@ -265,6 +359,9 @@ def aggregate_metrics(state: AgentState) -> dict[str, Any]:
                 "max_observed": max_obs,
             },
             "top_skills": top_skills,
+            "title_clusters": semantic["title_clusters"],
+            "semantic_method": semantic["method"],
+            "knowledge_graph": knowledge_graph,
         },
         "assumptions": extra_assumptions,
     }

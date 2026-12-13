@@ -7,6 +7,18 @@ from difflib import SequenceMatcher
 from typing import Any
 from urllib.parse import urlparse
 
+try:
+    from rapidfuzz import fuzz as _rf_fuzz
+except ImportError:  # pragma: no cover
+    _rf_fuzz = None
+
+
+def _similarity_ratio(a: str, b: str) -> float:
+    """Return normalized [0.0, 1.0] similarity using RapidFuzz when available."""
+    if _rf_fuzz is not None:
+        return float(_rf_fuzz.ratio(a, b)) / 100.0
+    return SequenceMatcher(None, a, b).ratio()
+
 _LEGAL_SUFFIXES = {
     "inc",
     "incorporated",
@@ -99,10 +111,10 @@ def _is_fuzzy_duplicate(
             continue
         if state and prev_state and state != prev_state:
             continue
-        title_sim = SequenceMatcher(None, title, prev_title).ratio()
+        title_sim = _similarity_ratio(title, prev_title)
         if title_sim < 0.90:
             continue
-        emp_sim = SequenceMatcher(None, employer, prev_emp).ratio()
+        emp_sim = _similarity_ratio(employer, prev_emp)
         if emp_sim >= 0.85:
             return True
     return False

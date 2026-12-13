@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 ConfidenceLevel = Literal["High", "Medium", "Low"]
@@ -80,6 +80,11 @@ class MarketBrief(BaseModel):
     compensation: CompensationSummary
     top_skills: list[SkillDemandItem] = Field(default_factory=list)
     top_employers: list[dict[str, int | str]] = Field(default_factory=list)
+    recency: dict[str, int] = Field(default_factory=dict)
+    title_clusters: list[dict[str, Any]] = Field(default_factory=list)
+    semantic_method: str = "none"
+    knowledge_graph: dict[str, Any] = Field(default_factory=dict)
+    web_benchmarks: list[dict[str, Any]] = Field(default_factory=list)
     recommendations: Recommendations
     hiring_outlook: HiringOutlook
     run_notes: RunNotes
@@ -144,6 +149,24 @@ class MarketBrief(BaseModel):
             err_lines = "\n".join(f"- {e}" for e in self.run_notes.errors_encountered)
             errors_section = f"\n### Warnings / API Notes\n{err_lines}\n"
 
+        bench_section = ""
+        if self.web_benchmarks:
+            lines: list[str] = []
+            seen_bench: set[tuple[str, str]] = set()
+            for b in self.web_benchmarks:
+                title = str(b.get("title") or "Benchmark").strip()
+                url = str(b.get("url") or "").strip()
+                snippet = str(b.get("snippet") or "").strip()
+                source = str(b.get("source") or "web").strip()
+                key = (title.lower(), url.lower())
+                if key in seen_bench:
+                    continue
+                seen_bench.add(key)
+                heading = f"[{title}]({url})" if url.startswith(("http://", "https://")) else f"**{title}**"
+                lines.append(f"- [{source}] {heading}: {snippet}")
+            bench_lines = "\n".join(lines)
+            bench_section = f"\n## External Web Benchmarks (Low Directional Confidence)\n{bench_lines}\n"
+
         rec_skills = ", ".join(self.recommendations.top_skills) if self.recommendations.top_skills else "N/A"
 
         return (
@@ -157,7 +180,8 @@ class MarketBrief(BaseModel):
             f"## Recommendations\n"
             f"- **Suggested Job Title:** {self.recommendations.suggested_title}\n"
             f"- **Recommended Salary Band:** {self.recommendations.salary_band}\n"
-            f"- **Lead JD Skills:** {rec_skills}\n\n"
+            f"- **Lead JD Skills:** {rec_skills}\n"
+            f"{bench_section}\n"
             f"## Run Notes\n"
             f"- **Raw Postings Fetched:** {self.run_notes.postings_fetched}\n"
             f"- **Unique Postings Analysed:** {self.run_notes.postings_analysed}\n"

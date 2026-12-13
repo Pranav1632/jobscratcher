@@ -9,6 +9,7 @@ from typing import Any
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.llm import get_chat_model, invoke_structured_with_retry
+from app.memory import resolve_user_id, save_user_preferences
 from app.schemas.pipeline import BriefNarrative
 from app.schemas.report import (
     CompensationSummary,
@@ -153,9 +154,14 @@ def write_brief(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
                 [
                     SystemMessage(
                         content=(
-                            "You are a senior talent market analyst writing an executive market brief for a recruiter. "
-                            "Use ONLY the exact numbers provided in the computed metrics JSON. Never invent counts or salaries. "
-                            "Every insight MUST include a confidence tag ('High', 'Medium', 'Low') and the exact posting_count."
+                            "You are a senior talent market analyst writing a client-ready brief for a Joveo Customer Success Manager.\n"
+                            "Strict grounding rules:\n"
+                            "- Use ONLY the exact numbers in the computed metrics JSON. Never invent counts, percentages, or salaries.\n"
+                            "- `summary`: 2-3 crisp sentences covering demand volume, recency/employers, compensation disclosure, and top skills.\n"
+                            "- `insights`: 3-5 specific findings, each with the exact `posting_count` and matching `confidence` ('High', 'Medium', or 'Low'). "
+                            "Never claim historical growth/trends without time-series data; directional claims must be 'Low'.\n"
+                            "- `recommendations`: if `disclosed_postings == 0`, set `salary_band` to 'Undisclosed (0 of N postings disclosed pay)' instead of guessing. If `disclosed_postings > 0`, report the observed currency + median/range with sample-size caveat (e.g. 'INR 300,000 annual (low confidence: 1/19 disclosed)'), NEVER label >0 disclosed pay as Undisclosed.\n"
+                            "- `hiring_outlook`: choose 'Favourable', 'Competitive', or 'Hard to fill' with a concrete 1-line reason grounded in the data."
                         )
                     ),
                     HumanMessage(
@@ -184,6 +190,11 @@ def write_brief(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
         ),
         top_skills=[SkillDemandItem(**s) for s in skills_raw],
         top_employers=employers_raw,
+        recency=metrics.get("recency") or {},
+        title_clusters=metrics.get("title_clusters") or [],
+        semantic_method=str(metrics.get("semantic_method") or "none"),
+        knowledge_graph=metrics.get("knowledge_graph") or {},
+        web_benchmarks=list(state.get("web_benchmarks") or []),
         recommendations=narrative.recommendations,
         hiring_outlook=narrative.hiring_outlook,
         run_notes=RunNotes(
@@ -194,6 +205,19 @@ def write_brief(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
             assumptions=list(state.get("assumptions") or []) + extra_assumptions,
             errors_encountered=list(state.get("api_errors") or []),
         ),
+    )
+
+    user_id = resolve_user_id(state)
+    save_user_preferences(
+        None,
+        user_id,
+        {
+            "preferred_currency": str(state.get("currency") or "").upper(),
+            "preferred_work_mode": state.get("work_mode"),
+            "preferred_experience": state.get("experience"),
+            "include_startups": state.get("include_startups"),
+            "recent_role": f"{role} ({location})" if role and location else role,
+        },
     )
 
     return {
