@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from app.config import ConfigurationError, get_settings
 from app.graph import build_graph
+from app.memory import clear_user_preferences, get_default_store, load_user_preferences
 
 logger = logging.getLogger(__name__)
 
@@ -64,44 +65,72 @@ def get_graph():
 
 class StartRunRequest(BaseModel):
     request: str = Field(..., min_length=1, description="Natural-language hiring request.")
+    user_id: str = Field(
+        default="default",
+        description="User/recruiter identifier for LangGraph Store long-term preferences.",
+    )
+    strict_clarify: bool = Field(
+        default=False,
+        description="Ask about missing experience/work mode even when role and city are specified.",
+    )
+    require_plan_approval: bool = Field(
+        default=False,
+        description="Pause at HITL Stop #2 after search planning to review/edit queries before API calls.",
+    )
+    include_startups: bool = Field(
+        default=False,
+        description="Include startup-targeted queries and startup job boards alongside enterprise postings.",
+    )
 
 
 class ResumeRunRequest(BaseModel):
-    answer: str = Field(default="", description="Clarifying answer from the user.")
+    answer: str = Field(default="", description="Clarifying answer or plan override from the user.")
 
 
 class RunResponse(BaseModel):
     status: Literal["paused", "completed"]
     thread_id: str
+    pause_type: Literal["clarify", "approve_plan"] | None = None
+    search_plan: dict[str, Any] | None = None
     questions: list[str] = Field(default_factory=list)
     reason: str | None = None
     brief_json: dict[str, Any] | None = None
     brief_markdown: str | None = None
 
 
-def _extract_interrupt_fields(interrupt_items: Any) -> tuple[list[str], str | None]:
+def _extract_interrupt_fields(
+    interrupt_items: Any,
+) -> tuple[list[str], str | None, Literal["clarify", "approve_plan"], dict[str, Any] | None]:
     items = list(interrupt_items) if interrupt_items else []
     if not items:
-        return [], None
+        return [], None, "clarify", None
     first = items[0]
     payload = getattr(first, "value", first) if not isinstance(first, dict) else first.get("value", first)
     questions: list[str] = []
     reason: str | None = None
+    pause_type: Literal["clarify", "approve_plan"] = "clarify"
+    search_plan: dict[str, Any] | None = None
     if isinstance(payload, dict):
         questions = [str(q) for q in (payload.get("questions") or [])]
         reason = str(payload.get("reason")) if payload.get("reason") else None
+        if payload.get("type") == "approve_plan":
+            pause_type = "approve_plan"
+        if isinstance(payload.get("search_plan"), dict):
+            search_plan = payload.get("search_plan")
     elif payload is not None:
         questions = [str(payload)]
-    return questions, reason
+    return questions, reason, pause_type, search_plan
 
 
 def _format_graph_output(thread_id: str, state: dict[str, Any]) -> RunResponse:
     interrupt_items = state.get("__interrupt__") or []
     if interrupt_items:
-        questions, reason = _extract_interrupt_fields(interrupt_items)
+        questions, reason, pause_type, search_plan = _extract_interrupt_fields(interrupt_items)
         return RunResponse(
             status="paused",
             thread_id=thread_id,
+            pause_type=pause_type,
+            search_plan=search_plan,
             questions=questions,
             reason=reason,
         )
@@ -126,6 +155,9 @@ def _summarize_node_update(node_name: str, update: Any) -> str:
     if node_name == "plan_search":
         plan = update.get("search_plan") or {}
         return f"Query: {plan.get('primary_query', '')}"
+    if node_name == "approve_plan":
+        plan = update.get("search_plan") or {}
+        return f"Approved: {plan.get('primary_query', '')}"
     if node_name == "broaden_search":
         return f"Retry {update.get('retry_count', 1)}/2"
     if node_name == "fetch_postings":
@@ -152,8 +184,9 @@ def _stream_graph_execution(
     graph: Any,
     input_payload: Any,
     thread_id: str,
+    user_id: str = "default",
 ) -> Iterator[str]:
-    config = {"configurable": {"thread_id": thread_id}}
+    config = {"configurable": {"thread_id": thread_id, "user_id": user_id}}
     started_at = time.perf_counter()
     yield _sse_event("started", {"thread_id": thread_id})
 
@@ -217,10 +250,38 @@ def _stream_graph_execution(
         yield _sse_event("error", {"detail": f"Agent execution failed: {exc}", "thread_id": thread_id})
 
 
+@app.get("/health")
 @app.get("/api/health")
 def health() -> dict[str, str]:
     """Liveness check endpoint."""
     return {"status": "ok"}
+
+
+@app.get("/api/preferences")
+def get_preferences(user_id: str = "default") -> dict[str, Any]:
+    """Return remembered recruiter preferences from LangGraph Store."""
+    clean_uid = (user_id or "default").strip() or "default"
+    store = getattr(get_graph(), "store", None) or get_default_store()
+    return {"user_id": clean_uid, "preferences": load_user_preferences(store, clean_uid)}
+
+
+@app.delete("/api/preferences")
+def reset_preferences(user_id: str = "default") -> dict[str, Any]:
+    """Clear remembered recruiter preferences from LangGraph Store."""
+    clean_uid = (user_id or "default").strip() or "default"
+    store = getattr(get_graph(), "store", None) or get_default_store()
+    clear_user_preferences(store, clean_uid)
+    return {"user_id": clean_uid, "preferences": {}}
+
+
+def _build_initial_state(body: StartRunRequest) -> dict[str, Any]:
+    return {
+        "raw_request": body.request.strip(),
+        "user_id": (body.user_id or "default").strip() or "default",
+        "strict_clarify": body.strict_clarify,
+        "require_plan_approval": body.require_plan_approval,
+        "include_startups": body.include_startups,
+    }
 
 
 @app.post("/api/runs", response_model=RunResponse)
@@ -236,10 +297,11 @@ def start_run(body: StartRunRequest) -> RunResponse:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     thread_id = str(uuid.uuid4())
-    config = {"configurable": {"thread_id": thread_id}}
+    clean_uid = (body.user_id or "default").strip() or "default"
+    config = {"configurable": {"thread_id": thread_id, "user_id": clean_uid}}
 
     try:
-        state = get_graph().invoke({"raw_request": request_text}, config=config)
+        state = get_graph().invoke(_build_initial_state(body), config=config)
         return _format_graph_output(thread_id, state)
     except HTTPException:
         raise
@@ -261,8 +323,9 @@ def start_run_stream(body: StartRunRequest) -> StreamingResponse:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     thread_id = str(uuid.uuid4())
+    clean_uid = (body.user_id or "default").strip() or "default"
     return StreamingResponse(
-        _stream_graph_execution(get_graph(), {"raw_request": request_text}, thread_id),
+        _stream_graph_execution(get_graph(), _build_initial_state(body), thread_id, user_id=clean_uid),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )

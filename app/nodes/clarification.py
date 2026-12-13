@@ -10,6 +10,7 @@ from langgraph.types import interrupt
 from pydantic import BaseModel, Field
 
 from app.llm import get_chat_model, invoke_structured_with_retry
+from app.memory import resolve_user_id, save_user_preferences
 from app.state import AgentState
 
 logger = logging.getLogger(__name__)
@@ -88,6 +89,7 @@ def clarify_user(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
     # IMPORTANT: Do NOT wrap interrupt() in a broad try/except; LangGraph uses a special exception signal.
     resume_payload = interrupt(
         {
+            "type": "clarify",
             "questions": questions,
             "reason": state.get("clarity_reason", "Additional detail needed before searching."),
         }
@@ -125,8 +127,9 @@ def clarify_user(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
                 SystemMessage(
                     content=(
                         "Merge the user's clarifying answer into concrete, searchable hiring parameters. "
-                        "If the user's answer is vague (e.g. 'any'), pick a sensible default (like Software Engineer) "
-                        "and explain it in used_default_assumption."
+                        "Preserve any already-clear field from the original request (e.g., if location was Texas and the user only answered 'DevOps', set role='DevOps Engineer' and keep location='Texas'). "
+                        "Infer matching 2-letter `country` and 3-letter `currency` from the location. "
+                        "Only set `used_default_assumption` if the user's answer was vague/non-committal and you chose a default."
                     )
                 ),
                 HumanMessage(
@@ -138,15 +141,29 @@ def clarify_user(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
                     )
                 ),
             ],
+            node_name="clarify_user",
         )
         assumptions = [refined.used_default_assumption] if refined.used_default_assumption else []
+        eff_curr = refined.currency.upper()
+        eff_exp = refined.experience or state.get("experience")
+        eff_mode = refined.work_mode or state.get("work_mode")
+        user_id = resolve_user_id(state)
+        save_user_preferences(
+            None,
+            user_id,
+            {
+                "preferred_currency": eff_curr,
+                "preferred_work_mode": eff_mode,
+                "preferred_experience": eff_exp,
+            },
+        )
         return {
             "role": refined.role.strip() or orig_role,
             "location": refined.location.strip() or orig_location,
             "country": refined.country.lower()[:2],
-            "currency": refined.currency.upper(),
-            "experience": refined.experience or state.get("experience"),
-            "work_mode": refined.work_mode or state.get("work_mode"),
+            "currency": eff_curr,
+            "experience": eff_exp,
+            "work_mode": eff_mode,
             "is_clear": True,
             "qa_history": qa_history,
             "assumptions": assumptions,

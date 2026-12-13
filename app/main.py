@@ -25,31 +25,50 @@ def run_agent_interactive(
     request_text: str,
     output_dir: Path | None = None,
     output_name: str | None = None,
+    *,
+    user_id: str = "default",
+    strict_clarify: bool = False,
+    require_plan_approval: bool = False,
+    include_startups: bool = False,
 ) -> dict[str, Any]:
     """Run the compiled LangGraph workflow, handling HITL interrupts via stdin."""
     get_settings(require_keys=True)
     graph = build_graph()
     thread_id = str(uuid.uuid4())
-    config = {"configurable": {"thread_id": thread_id}}
+    clean_uid = (user_id or "default").strip() or "default"
+    config = {"configurable": {"thread_id": thread_id, "user_id": clean_uid}}
 
-    state = graph.invoke({"raw_request": request_text}, config=config)
+    state = graph.invoke(
+        {
+            "raw_request": request_text,
+            "user_id": clean_uid,
+            "strict_clarify": strict_clarify,
+            "require_plan_approval": require_plan_approval,
+            "include_startups": include_startups,
+        },
+        config=config,
+    )
 
     while "__interrupt__" in state and state["__interrupt__"]:
         interrupt_items = state["__interrupt__"]
         first = interrupt_items[0]
         payload = getattr(first, "value", first) if not isinstance(first, dict) else first.get("value", first)
 
-        print("\n[Clarification Needed]")
+        is_plan_pause = isinstance(payload, dict) and payload.get("type") == "approve_plan"
+        print("\n[Search Plan Approval Needed]" if is_plan_pause else "\n[Clarification Needed]")
         if isinstance(payload, dict):
             if payload.get("reason"):
                 print(f"Reason: {payload['reason']}")
+            if payload.get("search_plan"):
+                print(f"Planned queries: {json.dumps(payload['search_plan'], indent=2)}")
             for idx, q in enumerate(payload.get("questions") or [], start=1):
                 print(f"  {idx}. {q}")
         else:
             print(f"  {payload}")
 
         try:
-            user_answer = input("\nYour answer: ").strip()
+            prompt_msg = "\nApprove (Enter) or paste custom queries: " if is_plan_pause else "\nYour answer: "
+            user_answer = input(prompt_msg).strip()
         except (EOFError, KeyboardInterrupt):
             print("\nInput cancelled; proceeding with default fallback.")
             user_answer = ""
@@ -77,6 +96,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("request", nargs="*", help="Hiring request, e.g. 'Data Analyst, Bangalore'")
     parser.add_argument("--out-dir", default="samples", help="Directory to save JSON and Markdown briefs.")
     parser.add_argument("--name", default=None, help="Optional output filename stem.")
+    parser.add_argument("--user-id", default="default", help="Recruiter profile ID for LangGraph Store long-term memory.")
+    parser.add_argument("--strict-clarify", action="store_true", help="Pause to clarify missing work mode/experience even when role and city are given.")
+    parser.add_argument("--review-plan", action="store_true", help="Enable HITL Stop #2 to approve/edit search queries before fetching.")
+    parser.add_argument("--include-startups", action="store_true", help="Include startup-focused search queries and startup job boards.")
     args = parser.parse_args(argv)
 
     request_text = " ".join(args.request).strip()
@@ -92,6 +115,10 @@ def main(argv: list[str] | None = None) -> int:
             request_text=request_text,
             output_dir=Path(args.out_dir) if args.out_dir else None,
             output_name=args.name,
+            user_id=args.user_id,
+            strict_clarify=args.strict_clarify,
+            require_plan_approval=args.review_plan,
+            include_startups=args.include_startups,
         )
     except ConfigurationError as exc:
         print(f"[Configuration Error] {exc}", file=sys.stderr)

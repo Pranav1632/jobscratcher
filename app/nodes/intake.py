@@ -10,6 +10,7 @@ from typing import Any
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.llm import LLMInvocationError, get_chat_model, invoke_structured_with_retry
+from app.memory import load_user_preferences, resolve_user_id
 from app.schemas.pipeline import IntakeResult
 from app.state import AgentState
 from app.tracing import emit_trace
@@ -106,6 +107,10 @@ _COUNTRY_DEFAULTS = {
 _INTAKE_SYSTEM_PROMPT = """You are an intake parser for a recruiting market intelligence agent.
 Extract the hiring parameters from the user's request and decide whether it is clear enough to search right away.
 
+Normalization rules:
+- Correct obvious spelling typos in extracted `role` and `location` (e.g., "Engeneer in Bengluru" -> location="Bengaluru", role="Engineer").
+- Infer the 2-letter lowercase `country` ('in', 'us', 'ca', 'gb', 'au') and matching 3-letter `currency` ('INR', 'USD', 'CAD', 'GBP', 'AUD') from the location.
+
 Rules for `is_clear`:
 - Set `is_clear = True` ONLY when BOTH a specific job role AND a specific searchable location (city/metro or explicit 'Remote') are clear:
   * Clear examples: "Data Analyst, Bangalore", "Software Engineer in Bengaluru", "Senior Backend Engineer in Austin, TX", "DevOps Engineer, Remote US".
@@ -172,8 +177,16 @@ def _split_role_and_location(text: str) -> tuple[str, str]:
     return text, ""
 
 
-def _ambiguity_guard_questions(role: str, location: str, matched_loc_key: str | None) -> list[str]:
-    """Deterministic guard catching broad roles, missing locations, or state/country-only locations."""
+def _ambiguity_guard_questions(
+    role: str,
+    location: str,
+    matched_loc_key: str | None,
+    *,
+    experience: str | None = None,
+    work_mode: str | None = None,
+    strict_clarify: bool = False,
+) -> list[str]:
+    """Deterministic guard catching broad roles, missing locations, or optional strict HITL fields."""
     questions: list[str] = []
     if _is_ambiguous_role_text(role):
         questions.append(
@@ -188,10 +201,16 @@ def _ambiguity_guard_questions(role: str, location: str, matched_loc_key: str | 
             f"'{location}' is a broad region — should I search across all of {location} or focus on a specific city/metro?"
         )
 
+    if strict_clarify:
+        if not work_mode:
+            questions.append("What work arrangement should I focus on (Remote, Hybrid, On-site, or All)?")
+        if not experience:
+            questions.append("What target experience range are you hiring for (e.g., 0–2, 2–5, or 5+ years)?")
+
     return questions[:3]
 
 
-def _heuristic_intake(raw_request: str) -> dict[str, Any]:
+def _heuristic_intake(raw_request: str, strict_clarify: bool = False) -> dict[str, Any]:
     """Deterministic fallback parser used if the LLM intake call fails."""
     text = (raw_request or "").strip()
     if not text:
@@ -210,14 +229,22 @@ def _heuristic_intake(raw_request: str) -> dict[str, Any]:
 
     role, location = _split_role_and_location(text)
     country, currency, matched_loc_key = _match_location_defaults(location)
-    questions = _ambiguity_guard_questions(role, location, matched_loc_key)
+    work_mode = "remote" if "remote" in location.lower() else None
+    questions = _ambiguity_guard_questions(
+        role,
+        location,
+        matched_loc_key,
+        experience=None,
+        work_mode=work_mode,
+        strict_clarify=strict_clarify,
+    )
 
     return {
         "role": role,
         "location": location,
         "country": country,
         "experience": None,
-        "work_mode": "remote" if "remote" in location.lower() else None,
+        "work_mode": work_mode,
         "currency": currency,
         "date_range_days": 30,
         "is_clear": len(questions) == 0,
@@ -230,20 +257,66 @@ def _heuristic_intake(raw_request: str) -> dict[str, Any]:
     }
 
 
+def _apply_long_term_preferences(
+    *,
+    location: str,
+    matched_loc_key: str | None,
+    experience: str | None,
+    work_mode: str | None,
+    currency: str,
+    prefs: dict[str, Any],
+) -> tuple[str | None, str | None, str, list[str]]:
+    """Inherit saved LangGraph Store preferences for unspecified fields without overriding explicit location currency."""
+    if not prefs:
+        return experience, work_mode, currency, []
+
+    applied: list[str] = []
+    if not work_mode and prefs.get("preferred_work_mode"):
+        work_mode = str(prefs["preferred_work_mode"])
+        applied.append(f"work_mode={work_mode}")
+    if not experience and prefs.get("preferred_experience"):
+        experience = str(prefs["preferred_experience"])
+        applied.append(f"experience={experience}")
+    # Apply stored currency only if location didn't explicitly dictate a country currency (e.g. 'remote' or blank)
+    if (not matched_loc_key or "remote" in location.lower()) and prefs.get("preferred_currency"):
+        currency = str(prefs["preferred_currency"]).upper()
+        applied.append(f"currency={currency}")
+
+    notes = (
+        [f"Applied remembered preferences from LangGraph Store ({', '.join(applied)})."]
+        if applied
+        else []
+    )
+    return experience, work_mode, currency, notes
+
+
 def intake_request(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
     """Parse raw hiring request into typed state fields and determine if clarification is needed."""
     raw_request = str(state.get("raw_request") or "").strip()
+    strict_clarify = bool(state.get("strict_clarify", False))
+    user_id = resolve_user_id(state)
+    prefs = load_user_preferences(None, user_id)
+    if prefs:
+        emit_trace(
+            "info",
+            f"Loaded LangGraph Store preferences for '{user_id}'",
+            node="intake_request",
+            detail=f"Stored prefs={prefs}",
+        )
+
     emit_trace("step", f"Parsing hiring request: '{raw_request[:80]}'", node="intake_request")
 
     if not raw_request or len(raw_request) < 3:
         return {
+            "user_id": user_id,
             "role": "",
             "location": "",
             "country": state.get("country") or "us",
-            "experience": None,
-            "work_mode": None,
-            "currency": state.get("currency") or "USD",
+            "experience": prefs.get("preferred_experience"),
+            "work_mode": prefs.get("preferred_work_mode"),
+            "currency": str(prefs.get("preferred_currency") or state.get("currency") or "USD").upper(),
             "date_range_days": 30,
+            "remembered_preferences": prefs,
             "is_clear": False,
             "clarity_reason": "Hiring request was empty or too short.",
             "clarifying_questions": ["What specific job role and location are you hiring for?"],
@@ -265,7 +338,22 @@ def intake_request(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
         role = parsed.role.strip()
         location = parsed.location.strip()
         _, _, matched_loc_key = _match_location_defaults(location)
-        guard_questions = _ambiguity_guard_questions(role, location, matched_loc_key)
+        eff_exp, eff_mode, eff_curr, pref_notes = _apply_long_term_preferences(
+            location=location,
+            matched_loc_key=matched_loc_key,
+            experience=parsed.experience,
+            work_mode=parsed.work_mode,
+            currency=parsed.currency.upper(),
+            prefs=prefs,
+        )
+        guard_questions = _ambiguity_guard_questions(
+            role,
+            location,
+            matched_loc_key,
+            experience=eff_exp,
+            work_mode=eff_mode,
+            strict_clarify=strict_clarify,
+        )
 
         is_clear = parsed.is_clear and len(guard_questions) == 0
         questions = list(parsed.clarifying_questions or [])
@@ -279,26 +367,58 @@ def intake_request(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
         else:
             questions = []
 
-        return {
+        out: dict[str, Any] = {
+            "user_id": user_id,
             "role": role,
             "location": location,
             "country": parsed.country.lower()[:2],
-            "experience": parsed.experience,
-            "work_mode": parsed.work_mode,
-            "currency": parsed.currency.upper(),
+            "experience": eff_exp,
+            "work_mode": eff_mode,
+            "currency": eff_curr,
             "date_range_days": parsed.date_range_days,
+            "remembered_preferences": prefs,
             "is_clear": is_clear,
             "clarity_reason": parsed.clarity_reason
             if parsed.is_clear == is_clear
-            else "Additional role or location specificity is required before searching.",
+            else "Additional role, location, or hiring preference details will sharpen the market scout search.",
             "clarifying_questions": questions,
             "qa_history": list(state.get("qa_history") or []),
             "retry_count": 0,
         }
+        if pref_notes:
+            out["assumptions"] = pref_notes
+        return out
     except (LLMInvocationError, Exception) as exc:
         logger.warning("Intake LLM failed, using heuristic fallback: %s", exc)
-        fallback = _heuristic_intake(raw_request)
+        fallback = _heuristic_intake(raw_request, strict_clarify=strict_clarify)
+        _, _, matched_loc_key = _match_location_defaults(fallback.get("location", ""))
+        eff_exp, eff_mode, eff_curr, pref_notes = _apply_long_term_preferences(
+            location=fallback.get("location", ""),
+            matched_loc_key=matched_loc_key,
+            experience=fallback.get("experience"),
+            work_mode=fallback.get("work_mode"),
+            currency=fallback.get("currency", "USD"),
+            prefs=prefs,
+        )
+        questions = _ambiguity_guard_questions(
+            fallback.get("role", ""),
+            fallback.get("location", ""),
+            matched_loc_key,
+            experience=eff_exp,
+            work_mode=eff_mode,
+            strict_clarify=strict_clarify,
+        )
+        fallback["user_id"] = user_id
+        fallback["experience"] = eff_exp
+        fallback["work_mode"] = eff_mode
+        fallback["currency"] = eff_curr
+        fallback["remembered_preferences"] = prefs
+        fallback["clarifying_questions"] = questions
+        fallback["is_clear"] = len(questions) == 0
         fallback["qa_history"] = list(state.get("qa_history") or [])
         fallback["retry_count"] = 0
-        fallback["assumptions"] = [f"Intake fell back to heuristic parser due to LLM error: {exc}"]
+        fallback["assumptions"] = [
+            f"Intake fell back to heuristic parser due to LLM error: {exc}",
+            *pref_notes,
+        ]
         return fallback

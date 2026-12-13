@@ -22,6 +22,7 @@ class AgentState(TypedDict, total=False):
 
     # 1. Raw request & parsed hiring parameters
     raw_request: str
+    user_id: str
     role: str
     location: str
     country: str  # ISO 3166-1 alpha-2 lowercase, e.g. 'us', 'in', 'ca', 'gb'
@@ -29,12 +30,17 @@ class AgentState(TypedDict, total=False):
     work_mode: str | None  # 'remote' | 'onsite' | 'hybrid' | None
     currency: str  # 'USD', 'INR', 'CAD', 'GBP', etc.
     date_range_days: int
+    remembered_preferences: dict[str, Any]
 
     # 2. Human-in-the-loop clarification
     is_clear: bool
     clarity_reason: str
     clarifying_questions: list[str]
     qa_history: list[dict[str, str]]
+    strict_clarify: bool
+    require_plan_approval: bool
+    include_startups: bool
+    plan_approved: bool
 
     # 3. Search planning & retries
     search_plan: dict[str, Any]
@@ -46,6 +52,7 @@ class AgentState(TypedDict, total=False):
     raw_jobs: Annotated[list[dict[str, Any]], operator.add]
     unique_jobs: list[dict[str, Any]]
     normalized_salaries: list[dict[str, Any]]
+    web_benchmarks: Annotated[list[dict[str, Any]], operator.add]
     api_errors: Annotated[list[str], _merge_unique_strs]
 
     # 5. Parallel batch analysis (Send API) & aggregation
@@ -58,10 +65,11 @@ class AgentState(TypedDict, total=False):
     brief_markdown: str
 
 
-class BatchAnalysisInput(TypedDict):
+class BatchAnalysisInput(TypedDict, total=False):
     """Payload sent to each parallel `analyze_batch` worker via LangGraph Send API."""
 
     batch_id: int
     role: str
     location: str
+    experience: str | None
     jobs_slice: list[dict[str, Any]]
