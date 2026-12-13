@@ -46,6 +46,38 @@ export interface RunNotes {
   errors_encountered: string[];
 }
 
+export interface TitleCluster {
+  title: string;
+  count: number;
+  avg_similarity: number;
+}
+
+export interface KnowledgeGraphNode {
+  id: string;
+  label: string;
+  category: "role" | "title" | "skill" | "employer";
+  weight: number;
+}
+
+export interface KnowledgeGraphEdge {
+  source: string;
+  target: string;
+  relation: "title_variant" | "requires_skill" | "hired_by" | "demands_skill";
+  weight: number;
+}
+
+export interface TalentKnowledgeGraph {
+  nodes: KnowledgeGraphNode[];
+  edges: KnowledgeGraphEdge[];
+}
+
+export interface WebBenchmark {
+  title: string;
+  url: string;
+  snippet: string;
+  source: string;
+}
+
 export interface MarketBrief {
   role: string;
   location: string;
@@ -54,14 +86,36 @@ export interface MarketBrief {
   compensation: CompensationSummary;
   top_skills: SkillDemandItem[];
   top_employers: Array<{ name: string; count: number }>;
+  recency?: {
+    last_24h?: number;
+    last_7d?: number;
+    last_30d?: number;
+    older_or_unknown?: number;
+  };
+  title_clusters?: TitleCluster[];
+  semantic_method?: string;
+  knowledge_graph?: TalentKnowledgeGraph;
+  web_benchmarks?: WebBenchmark[];
   recommendations: Recommendations;
   hiring_outlook: HiringOutlook;
   run_notes: RunNotes;
 }
 
+export interface SearchPlan {
+  primary_query: string;
+  alternative_queries: string[];
+  country: string;
+  date_posted: string;
+  remote_jobs_only: boolean;
+  target_postings: number;
+  rationale?: string;
+}
+
 export interface RunResponse {
   status: "paused" | "completed";
   thread_id: string;
+  pause_type?: "clarify" | "approve_plan" | null;
+  search_plan?: SearchPlan | null;
   questions: string[];
   reason?: string | null;
   brief_json?: MarketBrief | null;
@@ -73,6 +127,14 @@ export interface NodeProgressEvent {
   label: string;
   detail: string;
   elapsed_ms: number;
+}
+
+export interface UserPreferences {
+  preferred_currency?: string;
+  preferred_work_mode?: string;
+  preferred_experience?: string;
+  include_startups?: boolean;
+  recent_roles?: string[];
 }
 
 export interface AgentTraceEvent {

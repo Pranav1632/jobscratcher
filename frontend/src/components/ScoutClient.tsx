@@ -1,23 +1,29 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { LangGraphPipeline } from "@/components/AnalyticsCharts";
 import { MarketBriefView } from "@/components/MarketBriefView";
-import type { AgentTraceEvent, NodeProgressEvent, RunResponse } from "@/types/brief";
+import type {
+  AgentTraceEvent,
+  NodeProgressEvent,
+  RunResponse,
+  UserPreferences,
+} from "@/types/brief";
 
 const PRESETS = [
-  { label: "Clear: Data Analyst, Bangalore", value: "Data Analyst, Bangalore" },
-  { label: "Ambiguous (HITL): Engineer, Texas", value: "Engineer, Texas" },
-  { label: "North America: Backend Engineer, Austin TX", value: "Senior Backend Engineer in Austin, TX" },
+  { label: "Data Analyst, Bangalore", value: "Data Analyst, Bangalore" },
+  { label: "Engineer, Texas (HITL)", value: "Engineer, Texas" },
+  { label: "Backend Engineer, Austin TX", value: "Senior Backend Engineer in Austin, TX" },
 ];
 
 const KIND_BADGE: Record<AgentTraceEvent["kind"], { label: string; cls: string }> = {
-  step: { label: "STEP", cls: "bg-indigo-100 text-indigo-800" },
-  llm: { label: "GEMINI", cls: "bg-violet-100 text-violet-800" },
-  tool: { label: "JSEARCH", cls: "bg-sky-100 text-sky-800" },
-  retry: { label: "RETRY", cls: "bg-amber-100 text-amber-800" },
-  warn: { label: "WARN", cls: "bg-rose-100 text-rose-800" },
-  info: { label: "INFO", cls: "bg-slate-200 text-slate-700" },
-  done: { label: "DONE", cls: "bg-emerald-100 text-emerald-800" },
+  step: { label: "STEP", cls: "bg-sky-500/20 text-sky-300 border border-sky-500/30" },
+  llm: { label: "LLM", cls: "bg-neutral-800 text-neutral-100 border border-neutral-700" },
+  tool: { label: "TOOL", cls: "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" },
+  retry: { label: "RETRY", cls: "bg-amber-500/20 text-amber-300 border border-amber-500/30" },
+  warn: { label: "WARN", cls: "bg-rose-500/20 text-rose-300 border border-rose-500/30" },
+  info: { label: "INFO", cls: "bg-neutral-800 text-neutral-300 border border-neutral-700" },
+  done: { label: "DONE", cls: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" },
 };
 
 async function consumeSseStream(
@@ -80,9 +86,19 @@ async function consumeSseStream(
 export function ScoutClient() {
   const [requestText, setRequestText] = useState("");
   const [answerText, setAnswerText] = useState("");
+  const [strictClarify, setStrictClarify] = useState(true);
+  const [requirePlanApproval, setRequirePlanApproval] = useState(true);
+  const [includeStartups, setIncludeStartups] = useState(true);
+  const [userId] = useState("recruiter-default");
+  const [savedPrefs, setSavedPrefs] = useState<UserPreferences | null>(null);
+  const [editedPrimaryQuery, setEditedPrimaryQuery] = useState("");
+  const [editedAltQueries, setEditedAltQueries] = useState("");
   const [phase, setPhase] = useState<"idle" | "loading" | "paused" | "completed">("idle");
   const [runData, setRunData] = useState<RunResponse | null>(null);
   const [traceLog, setTraceLog] = useState<AgentTraceEvent[]>([]);
+  const [expandedTraceRows, setExpandedTraceRows] = useState<Record<number, boolean>>({});
+  const [traceTerminalOpen, setTraceTerminalOpen] = useState(true);
+  const [executedNodes, setExecutedNodes] = useState<string[]>([]);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [liveStatus, setLiveStatus] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -97,6 +113,37 @@ export function ScoutClient() {
   const requestInputRef = useRef<HTMLInputElement>(null);
   const clarifyHeadingRef = useRef<HTMLHeadingElement>(null);
   const traceBottomRef = useRef<HTMLDivElement>(null);
+
+  async function refreshPreferences() {
+    try {
+      const resp = await fetch(`/api/preferences?user_id=${encodeURIComponent(userId)}`, {
+        cache: "no-store",
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        setSavedPrefs(data?.preferences || {});
+      }
+    } catch {
+      // Optional telemetry/memory bar; fail quietly if backend not booted yet
+    }
+  }
+
+  async function handleClearMemory() {
+    try {
+      const resp = await fetch(`/api/preferences?user_id=${encodeURIComponent(userId)}`, {
+        method: "DELETE",
+      });
+      if (resp.ok) {
+        setSavedPrefs({});
+      }
+    } catch {
+      // Ignore network errors
+    }
+  }
+
+  useEffect(() => {
+    refreshPreferences();
+  }, [userId]);
 
   useEffect(() => {
     if (phase === "paused") {
@@ -133,10 +180,13 @@ export function ScoutClient() {
 
     setFieldError(null);
     setErrorMsg(null);
+    setExecutedNodes([]);
+    setExpandedTraceRows({});
+    setTraceTerminalOpen(true);
     setTraceLog([
       {
         kind: "step",
-        node: "client",
+        node: "intake_request",
         message: `Dispatching request to LangGraph: "${trimmed}"`,
         elapsed_ms: 0,
       },
@@ -148,7 +198,13 @@ export function ScoutClient() {
       const resp = await fetch("/api/runs/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ request: trimmed }),
+        body: JSON.stringify({
+          request: trimmed,
+          user_id: userId,
+          strict_clarify: strictClarify,
+          require_plan_approval: requirePlanApproval,
+          include_startups: includeStartups,
+        }),
       });
       if (!resp.ok) {
         const payload = await resp.json().catch(() => ({}));
@@ -161,6 +217,7 @@ export function ScoutClient() {
           pushTrace(ev);
         },
         onNode: (ev) => {
+          setExecutedNodes((prev) => (prev.includes(ev.node) ? prev : [...prev, ev.node]));
           pushTrace({
             kind: "done",
             node: ev.node,
@@ -172,12 +229,19 @@ export function ScoutClient() {
           setRunData(data);
           setPhase("paused");
           setAnswerText("");
-          setLiveStatus("Workflow paused for human clarification.");
+          if (data.pause_type === "approve_plan" && data.search_plan) {
+            setEditedPrimaryQuery(data.search_plan.primary_query || "");
+            setEditedAltQueries((data.search_plan.alternative_queries || []).join(", "));
+            setLiveStatus("Workflow paused at Stop #2: review and approve search plan.");
+          } else {
+            setLiveStatus("Workflow paused for human clarification.");
+          }
         },
         onCompleted: (data) => {
           setRunData(data);
           setPhase("completed");
           setLiveStatus("Talent market brief generated.");
+          refreshPreferences();
         },
         onError: (detail) => {
           streamFailed = true;
@@ -200,11 +264,25 @@ export function ScoutClient() {
     e.preventDefault();
     if (!runData?.thread_id) return;
 
+    const isPlanPause = runData.pause_type === "approve_plan";
+    const resumePayload = isPlanPause
+      ? JSON.stringify({
+          primary_query: editedPrimaryQuery.trim() || runData.search_plan?.primary_query || "",
+          alternative_queries: editedAltQueries
+            .split(",")
+            .map((q) => q.trim())
+            .filter(Boolean),
+        })
+      : answerText.trim();
+
     setErrorMsg(null);
     pushTrace({
       kind: "step",
-      node: "clarify_user",
-      message: `Resuming thread ${runData.thread_id.slice(0, 8)} with answer: "${answerText.trim() || "(default)"}"`,
+      node: isPlanPause ? "approve_plan" : "clarify_user",
+      message: isPlanPause
+        ? `Resuming thread ${runData.thread_id.slice(0, 8)} with approved search plan`
+        : `Resuming thread ${runData.thread_id.slice(0, 8)} with clarification`,
+      detail: `RESUMED WITH: ${resumePayload || "(default)"}`,
       elapsed_ms: 0,
     });
     setLiveStatus("Resuming paused workflow.");
@@ -216,7 +294,7 @@ export function ScoutClient() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ answer: answerText.trim() }),
+          body: JSON.stringify({ answer: resumePayload }),
         }
       );
       if (!resp.ok) {
@@ -229,6 +307,7 @@ export function ScoutClient() {
           pushTrace(ev);
         },
         onNode: (ev) => {
+          setExecutedNodes((prev) => (prev.includes(ev.node) ? prev : [...prev, ev.node]));
           pushTrace({
             kind: "done",
             node: ev.node,
@@ -239,12 +318,19 @@ export function ScoutClient() {
         onPaused: (data) => {
           setRunData(data);
           setPhase("paused");
-          setLiveStatus("Workflow paused for additional clarification.");
+          if (data.pause_type === "approve_plan" && data.search_plan) {
+            setEditedPrimaryQuery(data.search_plan.primary_query || "");
+            setEditedAltQueries((data.search_plan.alternative_queries || []).join(", "));
+            setLiveStatus("Workflow paused at Stop #2: review and approve search plan.");
+          } else {
+            setLiveStatus("Workflow paused for additional clarification.");
+          }
         },
         onCompleted: (data) => {
           setRunData(data);
           setPhase("completed");
           setLiveStatus("Talent market brief generated.");
+          refreshPreferences();
         },
         onError: (detail) => {
           setErrorMsg(detail);
@@ -261,6 +347,7 @@ export function ScoutClient() {
     setPhase("idle");
     setRunData(null);
     setTraceLog([]);
+    setExecutedNodes([]);
     setElapsedMs(0);
     setLiveStatus("");
     setErrorMsg(null);
@@ -281,143 +368,281 @@ export function ScoutClient() {
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
+          className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
         >
-          <p className="font-semibold">Run Error</p>
+          <p className="font-semibold">Execution Error</p>
           <p className="mt-1">{errorMsg}</p>
         </div>
       )}
 
-      {/* Search Request Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <search>
-          <form onSubmit={handleStartRun} noValidate className="space-y-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={requestInputId} className="text-sm font-semibold text-slate-900">
-                Hiring Request <span aria-hidden="true" className="text-rose-600">*</span>
-              </label>
-              <p id={requestHelpId} className="text-xs text-slate-500">
-                Include a target role and location. Ambiguous inputs like &ldquo;Engineer, Texas&rdquo; will
-                pause for human clarification.
-              </p>
-              <div className="mt-1 flex flex-col gap-3 sm:flex-row">
-                <input
-                  ref={requestInputRef}
-                  id={requestInputId}
-                  name="request"
-                  type="search"
-                  required
-                  value={requestText}
-                  onChange={(e) => {
-                    setRequestText(e.target.value);
-                    if (fieldError) setFieldError(null);
-                  }}
-                  aria-invalid={fieldError ? "true" : undefined}
-                  aria-describedby={fieldError ? `${requestHelpId} ${requestErrId}` : requestHelpId}
-                  placeholder="e.g., Data Analyst, Bangalore or Engineer, Texas"
-                  className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400"
-                />
+      {/* Vercel-Style Command Input Surface */}
+      <div className="rounded-lg border border-[#eaeaea] bg-white p-6 vercel-grid-bg">
+        <div className="rounded-lg border border-[#eaeaea] bg-white p-5">
+          <search>
+            <form onSubmit={handleStartRun} noValidate className="space-y-4">
+              <div className="flex flex-col gap-1.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <label htmlFor={requestInputId} className="text-sm font-semibold text-neutral-950">
+                    Hiring Request <span aria-hidden="true" className="text-rose-600">*</span>
+                  </label>
+                  <span className="font-mono text-[11px] text-neutral-500">
+                    JSearch · Adzuna · Tavily/Exa · Embeddings
+                  </span>
+                </div>
+                <p id={requestHelpId} className="text-xs text-neutral-500">
+                  Enter a role and city (goes straight through) or an ambiguous request like
+                  &ldquo;Engineer, Texas&rdquo; to trigger the LangGraph human-in-the-loop pause.
+                </p>
+
+                <div className="mt-1.5 flex flex-col gap-2.5 sm:flex-row">
+                  <input
+                    ref={requestInputRef}
+                    id={requestInputId}
+                    name="request"
+                    type="search"
+                    required
+                    value={requestText}
+                    onChange={(e) => {
+                      setRequestText(e.target.value);
+                      if (fieldError) setFieldError(null);
+                    }}
+                    aria-invalid={fieldError ? "true" : undefined}
+                    aria-describedby={fieldError ? `${requestHelpId} ${requestErrId}` : requestHelpId}
+                    placeholder="e.g., Data Analyst, Bangalore or Engineer, Texas"
+                    className="min-h-11 flex-1 rounded-md border border-[#d4d4d8] bg-white px-3.5 py-2 text-base text-neutral-950 placeholder:text-neutral-400"
+                  />
+                  <button
+                    type="submit"
+                    disabled={phase === "loading"}
+                    className="vercel-btn min-h-11 shrink-0 rounded-md bg-neutral-950 px-5 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {phase === "loading" ? "Scouting..." : "Run Scout Agent"}
+                  </button>
+                </div>
+
+                {fieldError && (
+                  <p id={requestErrId} role="alert" className="text-xs font-medium text-rose-600">
+                    {fieldError}
+                  </p>
+                )}
+              </div>
+            </form>
+          </search>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#eaeaea] pt-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] text-neutral-500">SAMPLES:</span>
+              {PRESETS.map((preset) => (
                 <button
-                  type="submit"
-                  disabled={phase === "loading"}
-                  className="min-h-12 shrink-0 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  key={preset.value}
+                  type="button"
+                  onClick={() => {
+                    setRequestText(preset.value);
+                    setFieldError(null);
+                  }}
+                  className="vercel-btn min-h-8 rounded-md border border-[#eaeaea] bg-neutral-50 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:border-neutral-400 hover:bg-white"
                 >
-                  {phase === "loading" ? "Scouting Market..." : "Run Scout Agent"}
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-700">
+              <label className="inline-flex cursor-pointer items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={strictClarify}
+                  onChange={(e) => setStrictClarify(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-neutral-300 accent-neutral-950"
+                />
+                <span>HITL Stop #1 (Clarify missing mode/exp)</span>
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={requirePlanApproval}
+                  onChange={(e) => setRequirePlanApproval(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-neutral-300 accent-neutral-950"
+                />
+                <span>HITL Stop #2 (Approve search plan)</span>
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={includeStartups}
+                  onChange={(e) => setIncludeStartups(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-neutral-300 accent-neutral-950"
+                />
+                <span>Include startup boards</span>
+              </label>
+            </div>
+          </div>
+
+          {savedPrefs &&
+            (savedPrefs.preferred_currency ||
+              savedPrefs.preferred_work_mode ||
+              savedPrefs.preferred_experience) && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#eaeaea] bg-neutral-50 px-3 py-2 text-xs text-neutral-700">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
+                    LangGraph Store Memory
+                  </span>
+                  {savedPrefs.preferred_work_mode && (
+                    <span className="rounded border border-[#eaeaea] bg-white px-2 py-0.5 font-mono text-[11px]">
+                      mode={savedPrefs.preferred_work_mode}
+                    </span>
+                  )}
+                  {savedPrefs.preferred_experience && (
+                    <span className="rounded border border-[#eaeaea] bg-white px-2 py-0.5 font-mono text-[11px]">
+                      exp={savedPrefs.preferred_experience}
+                    </span>
+                  )}
+                  {savedPrefs.preferred_currency && (
+                    <span className="rounded border border-[#eaeaea] bg-white px-2 py-0.5 font-mono text-[11px]">
+                      currency={savedPrefs.preferred_currency}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClearMemory}
+                  className="vercel-btn rounded border border-[#eaeaea] bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-600 hover:border-neutral-400 hover:text-neutral-950"
+                >
+                  Reset memory
                 </button>
               </div>
-              {fieldError && (
-                <p id={requestErrId} role="alert" className="text-xs font-medium text-rose-600">
-                  {fieldError}
-                </p>
-              )}
-            </div>
-          </form>
-        </search>
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-500">Try sample:</span>
-          {PRESETS.map((preset) => (
-            <button
-              key={preset.value}
-              type="button"
-              onClick={() => {
-                setRequestText(preset.value);
-                setFieldError(null);
-              }}
-              className="min-h-9 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              {preset.label}
-            </button>
-          ))}
+            )}
         </div>
       </div>
 
-      {/* Live Antigravity-Style Agent Activity Monitor */}
+      {/* Live LangGraph Execution Monitor */}
       {(phase === "loading" || traceLog.length > 0) && (
         <section
           aria-label="Live agent activity trace"
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+          className="rounded-lg border border-[#eaeaea] bg-white p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               {phase === "loading" && (
                 <span
                   aria-hidden="true"
-                  className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-indigo-600"
+                  className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#0070f3]"
                 />
               )}
-              <h2 className="text-sm font-semibold text-slate-900">
-                Live Agent Execution Monitor
+              <h2 className="text-sm font-semibold text-neutral-950">
+                Agent Execution Monitor
               </h2>
             </div>
 
-            <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-600">
+            <div className="flex items-center gap-2.5 font-mono text-xs tabular-nums text-neutral-600">
               {phase === "loading" && (
-                <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
+                <span className="rounded border border-sky-200 bg-sky-50 px-2 py-0.5 font-medium text-sky-800">
                   Running · {(elapsedMs / 1000).toFixed(1)}s
                 </span>
               )}
               <span>{traceLog.length} event(s)</span>
+              {traceLog.some((ev) => Boolean(ev.detail)) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const anyClosed = traceLog.some((ev, i) => ev.detail && !expandedTraceRows[i]);
+                    const next: Record<number, boolean> = {};
+                    traceLog.forEach((ev, i) => {
+                      if (ev.detail) next[i] = anyClosed;
+                    });
+                    setExpandedTraceRows(next);
+                  }}
+                  className="vercel-btn rounded border border-[#eaeaea] bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400"
+                >
+                  {traceLog.some((ev, i) => ev.detail && !expandedTraceRows[i])
+                    ? "Expand all I/O"
+                    : "Collapse all I/O"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setTraceTerminalOpen((prev) => !prev)}
+                className="vercel-btn rounded border border-[#eaeaea] bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-700 hover:border-neutral-400"
+              >
+                {traceTerminalOpen ? "Hide trace" : "Show trace"}
+              </button>
             </div>
           </div>
 
+          <div className="mt-3">
+            <LangGraphPipeline
+              executedNodes={executedNodes}
+              activeNode={phase === "loading" ? activeTrace?.node : null}
+              isPaused={phase === "paused"}
+              pauseType={runData?.pause_type}
+            />
+          </div>
+
           {phase === "loading" && activeTrace && (
-            <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-950">
-              <span className="font-semibold">Current activity: </span>
+            <div className="mt-3 rounded-md border border-[#eaeaea] bg-neutral-50 px-3.5 py-2.5 text-xs text-neutral-900">
+              <span className="font-semibold">Active: </span>
               <span>{activeTrace.message}</span>
               {activeTrace.detail && (
-                <span className="ml-1 text-indigo-700">({activeTrace.detail})</span>
+                <span className="ml-1 text-neutral-500">({activeTrace.detail})</span>
               )}
-              <progress className="mt-2 h-1.5 w-full accent-indigo-600" aria-label="Agent progress" />
+              <progress className="mt-2 h-1 w-full accent-neutral-950" aria-label="Agent progress" />
             </div>
           )}
 
-          {traceLog.length > 0 && (
-            <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-slate-100 bg-slate-950 p-3 text-xs text-slate-100">
-              <ol className="space-y-1.5 font-mono">
+          {traceTerminalOpen && traceLog.length > 0 && (
+            <div className="mt-3 max-h-80 overflow-y-auto rounded-md border border-neutral-800 bg-[#0a0a0a] p-3 text-xs text-neutral-100">
+              <ol className="space-y-1 font-mono">
                 {traceLog.map((ev, idx) => {
                   const badge = KIND_BADGE[ev.kind] || KIND_BADGE.info;
+                  const hasDetail = Boolean(ev.detail && ev.detail.trim().length > 0);
+                  const isExpanded = Boolean(expandedTraceRows[idx]);
                   return (
                     <li
                       key={`${ev.node}-${ev.kind}-${idx}`}
-                      className="flex flex-wrap items-start justify-between gap-2 rounded-md px-2 py-1 hover:bg-slate-900/70"
+                      className="rounded px-2 py-1 hover:bg-neutral-900"
                     >
-                      <div className="flex min-w-0 flex-1 items-start gap-2">
-                        <span
-                          className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${badge.cls}`}
-                        >
-                          {badge.label}
-                        </span>
-                        <div className="min-w-0 break-words">
-                          <span className="text-slate-100">{ev.message}</span>
-                          {ev.detail && (
-                            <span className="block text-[11px] text-slate-400">{ev.detail}</span>
-                          )}
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex min-w-0 flex-1 items-start gap-2">
+                          <span
+                            className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${badge.cls}`}
+                          >
+                            {badge.label}
+                          </span>
+                          <div className="min-w-0 flex-1 break-words">
+                            {hasDetail ? (
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                onClick={() =>
+                                  setExpandedTraceRows((prev) => ({
+                                    ...prev,
+                                    [idx]: !prev[idx],
+                                  }))
+                                }
+                                className="flex w-full items-start gap-1.5 text-left text-neutral-100 hover:text-white"
+                              >
+                                <span className="mt-0.5 shrink-0 text-[10px] text-neutral-400">
+                                  {isExpanded ? "▾" : "▸"}
+                                </span>
+                                <span className="flex-1">{ev.message}</span>
+                                <span className="shrink-0 rounded border border-neutral-700 bg-neutral-900 px-1.5 py-0.2 text-[10px] text-neutral-400">
+                                  {isExpanded ? "Hide I/O" : "Show I/O"}
+                                </span>
+                              </button>
+                            ) : (
+                              <span className="text-neutral-100">{ev.message}</span>
+                            )}
+                            {hasDetail && isExpanded && (
+                              <pre className="mt-1.5 whitespace-pre-wrap break-all rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 font-mono text-[11px] text-neutral-300">
+                                {ev.detail}
+                              </pre>
+                            )}
+                          </div>
                         </div>
+                        <span className="shrink-0 tabular-nums text-neutral-500">
+                          +{(ev.elapsed_ms / 1000).toFixed(2)}s
+                        </span>
                       </div>
-                      <span className="shrink-0 tabular-nums text-slate-400">
-                        +{(ev.elapsed_ms / 1000).toFixed(2)}s
-                      </span>
                     </li>
                   );
                 })}
@@ -428,60 +653,114 @@ export function ScoutClient() {
         </section>
       )}
 
-      {/* Human-in-the-Loop Clarify Pause Card */}
+      {/* Human-in-the-Loop Pause Card (Clarification OR Search Plan Approval) */}
       {phase === "paused" && runData && (
         <section
           aria-labelledby={clarifyHeadingId}
-          className="rounded-2xl border-2 border-amber-300 bg-amber-50/60 p-6 shadow-sm"
+          className="rounded-lg border border-amber-300 bg-amber-50/70 p-6"
         >
-          <p className="text-xs font-semibold tracking-wider text-amber-800 uppercase">
-            Human-in-the-Loop Pause · Thread {runData.thread_id.slice(0, 8)}
+          <p className="font-mono text-[11px] font-semibold tracking-wider text-amber-800 uppercase">
+            {runData.pause_type === "approve_plan"
+              ? `HITL Stop #2 (Plan Approval) · Thread ${runData.thread_id.slice(0, 8)}`
+              : `HITL Stop #1 (Clarification) · Thread ${runData.thread_id.slice(0, 8)}`}
           </p>
           <h2
             id={clarifyHeadingId}
             ref={clarifyHeadingRef}
             tabIndex={-1}
-            className="mt-1 text-xl font-bold text-slate-900"
+            className="mt-1 text-xl font-semibold tracking-tight text-neutral-950"
           >
-            Clarification Needed Before Searching
+            {runData.pause_type === "approve_plan"
+              ? "Review & Approve Search Plan"
+              : "Clarification Needed Before Searching"}
           </h2>
-          {runData.reason && <p className="mt-1 text-sm text-slate-700">{runData.reason}</p>}
+          {runData.reason && <p className="mt-1 text-sm text-neutral-700">{runData.reason}</p>}
 
-          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm font-medium text-slate-900">
-            {runData.questions.map((q, idx) => (
-              <li key={idx}>{q}</li>
-            ))}
-          </ol>
+          {runData.pause_type === "approve_plan" && runData.search_plan ? (
+            <form onSubmit={handleResumeRun} className="mt-4 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-900">
+                    Primary Search Query
+                  </label>
+                  <input
+                    type="text"
+                    value={editedPrimaryQuery}
+                    onChange={(e) => setEditedPrimaryQuery(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-[#d4d4d8] bg-white px-3 py-2 text-sm text-neutral-950"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-900">
+                    Alternative / Startup Queries (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={editedAltQueries}
+                    onChange={(e) => setEditedAltQueries(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-[#d4d4d8] bg-white px-3 py-2 text-sm text-neutral-950"
+                  />
+                </div>
+              </div>
+              <p className="font-mono text-xs text-neutral-600">
+                country={runData.search_plan.country} · date_posted={runData.search_plan.date_posted} ·
+                remote_only={String(runData.search_plan.remote_jobs_only)}
+              </p>
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <button
+                  type="submit"
+                  className="vercel-btn min-h-10 rounded-md bg-neutral-950 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+                >
+                  Approve &amp; Fetch Postings
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="vercel-btn min-h-10 rounded-md border border-[#eaeaea] bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:border-neutral-400"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm font-medium text-neutral-900">
+                {runData.questions.map((q, idx) => (
+                  <li key={idx}>{q}</li>
+                ))}
+              </ol>
 
-          <form onSubmit={handleResumeRun} className="mt-5 space-y-3">
-            <label htmlFor={clarifyInputId} className="block text-sm font-semibold text-slate-900">
-              Your clarification
-            </label>
-            <textarea
-              id={clarifyInputId}
-              name="answer"
-              rows={2}
-              value={answerText}
-              onChange={(e) => setAnswerText(e.target.value)}
-              placeholder="e.g., Software Engineer in Austin, TX (leave blank to let agent pick a sensible default)"
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400"
-            />
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="submit"
-                className="min-h-11 rounded-xl bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-700"
-              >
-                Resume Agent
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+              <form onSubmit={handleResumeRun} className="mt-5 space-y-3">
+                <label htmlFor={clarifyInputId} className="block text-sm font-semibold text-neutral-950">
+                  Your clarification
+                </label>
+                <textarea
+                  id={clarifyInputId}
+                  name="answer"
+                  rows={2}
+                  value={answerText}
+                  onChange={(e) => setAnswerText(e.target.value)}
+                  placeholder="e.g., Remote or Hybrid, 2-4 years experience (leave blank for default)"
+                  className="w-full rounded-md border border-[#d4d4d8] bg-white px-3.5 py-2 text-base text-neutral-950 placeholder:text-neutral-400"
+                />
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="submit"
+                    className="vercel-btn min-h-10 rounded-md bg-neutral-950 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+                  >
+                    Resume Agent
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="vercel-btn min-h-10 rounded-md border border-[#eaeaea] bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:border-neutral-400"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
         </section>
       )}
 
@@ -490,6 +769,7 @@ export function ScoutClient() {
         <MarketBriefView
           brief={runData.brief_json}
           markdown={runData.brief_markdown || ""}
+          executedNodes={executedNodes}
           onReset={handleReset}
         />
       )}
