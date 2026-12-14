@@ -202,11 +202,17 @@ def invoke_structured_with_retry(
             fb_model = settings.gemini_fallback_model
             if fb_model and fb_model != primary_label:
                 attempts.append((fb_model, settings.google_api_key, f"fallback model {fb_model}"))
-            fb_key = settings.google_api_key_fallback
-            if fb_key and fb_key != settings.google_api_key:
-                attempts.append((settings.gemini_model, fb_key, f"fallback API key ({settings.gemini_model})"))
+            fallback_keys = settings.google_api_fallback_keys or (
+                (settings.google_api_key_fallback,) if settings.google_api_key_fallback else ()
+            )
+            for key_idx, fb_key in enumerate(fallback_keys, start=1):
+                if not fb_key or fb_key == settings.google_api_key:
+                    continue
+                attempts.append(
+                    (settings.gemini_model, fb_key, f"fallback API key #{key_idx} ({settings.gemini_model})")
+                )
                 if fb_model and fb_model != settings.gemini_model:
-                    attempts.append((fb_model, fb_key, f"fallback API key ({fb_model})"))
+                    attempts.append((fb_model, fb_key, f"fallback API key #{key_idx} ({fb_model})"))
 
             for model_id, key_val, desc in attempts:
                 emit_trace(

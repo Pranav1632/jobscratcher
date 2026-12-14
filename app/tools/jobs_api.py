@@ -44,6 +44,7 @@ def redact_secrets(text: str, *extra_secrets: str) -> str:
         candidates = [
             settings.google_api_key,
             settings.google_api_key_fallback,
+            *settings.google_api_fallback_keys,
             settings.openwebninja_api_key,
             settings.adzuna_app_id,
             settings.adzuna_app_key,

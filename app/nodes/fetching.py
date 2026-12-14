@@ -76,8 +76,12 @@ def fetch_postings(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
                     fallbacks: list[tuple[str, str, str]] = []
                     if settings.gemini_fallback_model:
                         fallbacks.append((settings.gemini_fallback_model, settings.google_api_key, settings.gemini_fallback_model))
-                    if settings.google_api_key_fallback and settings.google_api_key_fallback != settings.google_api_key:
-                        fallbacks.append((settings.gemini_model, settings.google_api_key_fallback, f"fallback key ({settings.gemini_model})"))
+                    fb_keys = settings.google_api_fallback_keys or (
+                        (settings.google_api_key_fallback,) if settings.google_api_key_fallback else ()
+                    )
+                    for idx_k, fb_key in enumerate(fb_keys, start=1):
+                        if fb_key and fb_key != settings.google_api_key:
+                            fallbacks.append((settings.gemini_model, fb_key, f"fallback key #{idx_k} ({settings.gemini_model})"))
 
                     ai_msg = None
                     last_err: Exception = primary_exc

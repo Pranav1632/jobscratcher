@@ -20,6 +20,19 @@ def _clean_optional_key(name: str) -> str:
     return val
 
 
+def _parse_fallback_keys(primary: str) -> tuple[str, ...]:
+    """Collect deduplicated fallback Gemini API keys from GOOGLE_API_KEY_FALLBACK and GOOGLE_API_KEYS_FALLBACK."""
+    seen: list[str] = []
+    for var_name in ("GOOGLE_API_KEY_FALLBACK", "GOOGLE_API_KEYS_FALLBACK"):
+        raw = os.getenv(var_name, "")
+        for part in raw.split(","):
+            k = part.strip()
+            if not k or k.startswith("your_") or k == primary or k in seen:
+                continue
+            seen.append(k)
+    return tuple(seen)
+
+
 def _parse_csv(name: str, default: tuple[str, ...]) -> tuple[str, ...]:
     raw = os.getenv(name)
     if raw is None:
@@ -47,6 +60,7 @@ class Settings:
     max_broaden_retries: int
     request_timeout_seconds: float
     # Optional fallback & research keys
+    google_api_fallback_keys: tuple[str, ...] = ()
     adzuna_app_id: str = ""
     adzuna_app_key: str = ""
     tavily_api_key: str = ""
@@ -106,14 +120,15 @@ def get_settings(require_keys: bool = True) -> Settings:
     load_dotenv(override=False)
 
     google_api_key = _clean_optional_key("GOOGLE_API_KEY")
-    google_api_key_fallback = _clean_optional_key("GOOGLE_API_KEY_FALLBACK")
+    fallback_keys = _parse_fallback_keys(google_api_key)
+    google_api_key_fallback = fallback_keys[0] if fallback_keys else ""
     openwebninja_api_key = _clean_optional_key("OPENWEBNINJA_API_KEY")
     adzuna_app_id = _clean_optional_key("ADZUNA_APP_ID")
     adzuna_app_key = _clean_optional_key("ADZUNA_APP_KEY")
 
     if require_keys:
         missing = []
-        if not google_api_key and not google_api_key_fallback:
+        if not google_api_key and not fallback_keys:
             missing.append("GOOGLE_API_KEY")
         if not openwebninja_api_key and not (adzuna_app_id and adzuna_app_key):
             missing.append("OPENWEBNINJA_API_KEY")
@@ -123,9 +138,13 @@ def get_settings(require_keys: bool = True) -> Settings:
                 "Copy .env.example to .env and set valid credentials."
             )
 
+    effective_primary_google = google_api_key or google_api_key_fallback
+    effective_fallbacks = tuple(k for k in fallback_keys if k != effective_primary_google)
+
     return Settings(
-        google_api_key=google_api_key or google_api_key_fallback,
-        google_api_key_fallback=google_api_key_fallback,
+        google_api_key=effective_primary_google,
+        google_api_key_fallback=effective_fallbacks[0] if effective_fallbacks else google_api_key_fallback,
+        google_api_fallback_keys=effective_fallbacks,
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite",
         gemini_fallback_model=(
             os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash").strip()

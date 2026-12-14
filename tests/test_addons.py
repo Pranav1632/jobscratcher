@@ -268,3 +268,63 @@ def test_full_search_skips_pauses_and_records_cost_and_company_directory(
     assert deep_data["status"] == "ok"
     assert deep_data["providers"]["gemini"]["configured"] is True
     assert deep_data["providers"]["ats_connectors"]["boards"] >= 1
+
+
+def test_multi_key_fallback_config_redaction_and_failover(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from langchain_core.messages import HumanMessage
+    from app import llm as llm_mod
+    from app.config import get_settings
+    from app.schemas.pipeline import IntakeResult
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "key-primary-0000")
+    monkeypatch.setenv("GOOGLE_API_KEY_FALLBACK", "key-fb-1111")
+    monkeypatch.setenv("GOOGLE_API_KEYS_FALLBACK", "key-fb-2222, key-fb-3333, key-fb-1111, key-fb-4444")
+    monkeypatch.setenv("OPENWEBNINJA_API_KEY", "ninja-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    monkeypatch.setenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+
+    s = get_settings(require_keys=True)
+    assert s.google_api_fallback_keys == ("key-fb-1111", "key-fb-2222", "key-fb-3333", "key-fb-4444")
+
+    redacted = jobs_api.redact_secrets("failed with key-fb-3333 and key-fb-4444")
+    assert "key-fb-3333" not in redacted
+    assert "key-fb-4444" not in redacted
+
+    class DummyChatModel:
+        def __init__(self, key: str) -> None:
+            self.key = key
+            self.model = "gemini-3.5-flash-lite"
+
+        def with_structured_output(self, schema: type, **kwargs: Any) -> Any:
+            key = self.key
+
+            class _Runner:
+                def invoke(self, messages: Any) -> Any:
+                    if key != "key-fb-4444":
+                        raise RuntimeError(f"429 quota exceeded for {key}")
+                    return IntakeResult(
+                        role="Data Analyst",
+                        location="Bangalore",
+                        country="in",
+                        currency="INR",
+                        is_clear=True,
+                        clarity_reason="Clear.",
+                        clarifying_questions=[],
+                    )
+
+            return _Runner()
+
+    monkeypatch.setattr(llm_mod, "ChatGoogleGenerativeAI", DummyChatModel)
+    monkeypatch.setattr(
+        llm_mod,
+        "get_chat_model",
+        lambda temperature=None, model_name=None, api_key=None: DummyChatModel(api_key or "key-primary-0000"),
+    )
+
+    primary = DummyChatModel("key-primary-0000")
+    res = llm_mod.invoke_structured_with_retry(
+        primary, IntakeResult, [HumanMessage(content="Data Analyst, Bangalore")], node_name="intake_request"
+    )
+    assert res.role == "Data Analyst"

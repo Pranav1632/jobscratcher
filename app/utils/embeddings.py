@@ -35,10 +35,13 @@ def _clean_title_key(title: str) -> str:
 def _embed_with_gemini(texts: list[str]) -> list[list[float]] | None:
     """Attempt Gemini embedding batch with bounded timeout and fallback key support."""
     settings = get_settings(require_keys=False)
-    if not settings.enable_embeddings or not (settings.google_api_key or settings.google_api_key_fallback):
+    fb_keys = settings.google_api_fallback_keys or (
+        (settings.google_api_key_fallback,) if settings.google_api_key_fallback else ()
+    )
+    if not settings.enable_embeddings or not (settings.google_api_key or fb_keys):
         return None
 
-    keys = [k for k in [settings.google_api_key, settings.google_api_key_fallback] if k]
+    keys = [k for k in [settings.google_api_key, *fb_keys] if k]
     seen_keys: list[str] = []
     for k in keys:
         if k not in seen_keys:
