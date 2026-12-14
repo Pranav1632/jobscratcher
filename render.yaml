@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: talent-market-scout-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: OPENWEBNINJA_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY_FALLBACK
+        sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: EXA_API_KEY
+        sync: false
+      - key: API_AUTH_TOKEN
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: CHECKPOINT_BACKEND
+        value: sqlite
+      - key: SQLITE_DB_PATH
+        value: /app/.data/scout.db
+      - key: JOBS_CACHE_ENABLED
+        value: "true"
+      - key: JOBS_CACHE_TTL_SECONDS
+        value: "86400"
+      - key: ENABLE_ATS_CONNECTORS
+        value: "true"
