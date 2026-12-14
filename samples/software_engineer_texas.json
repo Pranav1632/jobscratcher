@@ -1,0 +1,1322 @@
+{
+  "role": "Software Engineer",
+  "location": "Texas",
+  "generated_at_utc": "2026-12-14T15:40:34Z",
+  "data_quality_note": "Limited sample size: only 28 unique postings analysed (below target 50) after 2 broadening retries.",
+  "summary": "Analysis of Software Engineer roles in Texas reveals a total demand volume of 28 postings from 20 distinct employers, though this sample size is below the target of 50. Compensation disclosure is extremely low at 7.1 percent, and top required skills are led by AI, Python, Java, and React.",
+  "insights": [
+    {
+      "finding": "Figma represents the largest share of hiring demand with 7 postings.",
+      "confidence": "Medium",
+      "posting_count": 7
+    },
+    {
+      "finding": "AI is the most frequently requested skill, appearing in 17 postings.",
+      "confidence": "High",
+      "posting_count": 17
+    },
+    {
+      "finding": "Python is demanded across 10 postings.",
+      "confidence": "High",
+      "posting_count": 10
+    },
+    {
+      "finding": "Java and React each appear in 9 postings.",
+      "confidence": "Medium",
+      "posting_count": 9
+    }
+  ],
+  "compensation": {
+    "currency": "USD",
+    "period": "annual",
+    "disclosed_postings": 2,
+    "disclosure_rate_pct": 7.1,
+    "median_salary": 129850,
+    "q1_salary": 127175,
+    "q3_salary": 132525,
+    "min_observed": 95000,
+    "max_observed": 156000
+  },
+  "top_skills": [
+    {
+      "name": "AI",
+      "count": 17,
+      "share_pct": 60.7,
+      "confidence": "High"
+    },
+    {
+      "name": "Python",
+      "count": 10,
+      "share_pct": 35.7,
+      "confidence": "High"
+    },
+    {
+      "name": "Java",
+      "count": 9,
+      "share_pct": 32.1,
+      "confidence": "Medium"
+    },
+    {
+      "name": "React",
+      "count": 9,
+      "share_pct": 32.1,
+      "confidence": "Medium"
+    },
+    {
+      "name": "JavaScript",
+      "count": 8,
+      "share_pct": 28.6,
+      "confidence": "Medium"
+    },
+    {
+      "name": "C++",
+      "count": 6,
+      "share_pct": 21.4,
+      "confidence": "Medium"
+    },
+    {
+      "name": "TypeScript",
+      "count": 6,
+      "share_pct": 21.4,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Machine Learning",
+      "count": 5,
+      "share_pct": 17.9,
+      "confidence": "Medium"
+    },
+    {
+      "name": "C#",
+      "count": 4,
+      "share_pct": 14.3,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Git",
+      "count": 4,
+      "share_pct": 14.3,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Rust",
+      "count": 4,
+      "share_pct": 14.3,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Software Engineering",
+      "count": 4,
+      "share_pct": 14.3,
+      "confidence": "Medium"
+    }
+  ],
+  "top_employers": [
+    {
+      "name": "Figma",
+      "count": 7
+    },
+    {
+      "name": "Turing",
+      "count": 3
+    },
+    {
+      "name": "TX-HHSC-DSHS-DFPS",
+      "count": 2
+    },
+    {
+      "name": "TEKsystems",
+      "count": 1
+    },
+    {
+      "name": "Charles Schwab",
+      "count": 1
+    },
+    {
+      "name": "Fujitsu",
+      "count": 1
+    },
+    {
+      "name": "Alignerr",
+      "count": 1
+    },
+    {
+      "name": "Dell Technologies",
+      "count": 1
+    },
+    {
+      "name": "Boeing",
+      "count": 1
+    },
+    {
+      "name": "Fortive Corporation",
+      "count": 1
+    }
+  ],
+  "company_directory": [
+    {
+      "name": "Figma",
+      "count": 7,
+      "share_pct": 25,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "AI Engineer, Internal Tools",
+        "Data & Integration Engineer, Business Systems",
+        "Field Engineer"
+      ],
+      "sample_apply_url": "https://boards.greenhouse.io/figma/jobs/6233043004?gh_jid=6233043004",
+      "sources": [
+        "greenhouse"
+      ]
+    },
+    {
+      "name": "Turing",
+      "count": 3,
+      "share_pct": 10.7,
+      "remote_count": 3,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Remote Full Stack Developer",
+        "Remote Software Developer",
+        "Remote Senior Software Developer"
+      ],
+      "sample_apply_url": "https://www.monster.com/job-openings/remote-full-stack-developer-dallas-tx--950b1435-88f7-4d66-8547-0b41cfff954a",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "TX-HHSC-DSHS-DFPS",
+      "count": 2,
+      "share_pct": 7.1,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Programmer IV - Application Engineering - 100% Remote",
+        ".NET Developer"
+      ],
+      "sample_apply_url": "https://careers.hhs.texas.gov/hhscjobs/job/AUSTIN-Programmer-IV-Application-Engineering-100-Remote-TX-78751/1452563700/",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Actalent",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 1,
+      "sample_titles": [
+        "Systems Engineer"
+      ],
+      "sample_apply_url": "https://careers.actalentservices.com/us/en/job/JP-006476069/Systems-Engineer",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Alignerr",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 1,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Software Engineer (AI Training)"
+      ],
+      "sample_apply_url": "https://www.linkedin.com/jobs/view/software-engineer-ai-training-at-alignerr-4501094762",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Blue Signal Search",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Software Engineer – Embedded Systems"
+      ],
+      "sample_apply_url": "https://www.linkedin.com/jobs/view/software-engineer-%E2%80%93-embedded-systems-at-blue-signal-search-4498743002",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Boeing",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Lead Software Engineer Developer - DevSecOps"
+      ],
+      "sample_apply_url": "https://jobs.boeing.com/job/richardson/lead-software-engineer-developer-devsecops/185/104397567088",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Charles Schwab",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Java Software Engineer"
+      ],
+      "sample_apply_url": "https://www.schwabjobs.com/job/austin/java-software-engineer/33727/104495003888",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "DataAnnotation",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Part-Time Remote AI Development Programmer"
+      ],
+      "sample_apply_url": "https://salutemyjob.com/jobs/part-time-remote-ai-development-programmer-college-station-texas/3117042607-2/",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Dell Technologies",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Technical Staff, Software Engineer IT- Incentive Compensation"
+      ],
+      "sample_apply_url": "https://www.linkedin.com/jobs/view/technical-staff-software-engineer-it-incentive-compensation-at-dell-technologies-4500113678",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Elevance Health",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Full Stack Developer"
+      ],
+      "sample_apply_url": "https://www.adzuna.com/details/6001438452",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Ericsson",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Developer (Embedded Systems Engineer)"
+      ],
+      "sample_apply_url": "https://jobs.ericsson.com/careers/job/563121777637022-developer-embedded-systems-engineer--plano-texas-united-states",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Fortive Corporation",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Associate Software Engineer"
+      ],
+      "sample_apply_url": "https://www.adzuna.com/details/6001439416",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Fujitsu",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Software Engineer, Applications (Software-as-a-Service / SaaS)"
+      ],
+      "sample_apply_url": "https://www.indeed.com/viewjob?jk=e95b4abcb90f21f3",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Hays",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Application Developer – Java & Web Technologies"
+      ],
+      "sample_apply_url": "https://www.linkedin.com/jobs/view/application-developer-%E2%80%93-java-web-technologies-at-hays-4500400654",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Ivanti",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Full-Stack Web Developer"
+      ],
+      "sample_apply_url": "https://www.monster.com/job-openings/full-stack-web-developer-austin-tx--f3b51b01-1460-40a7-a7a4-74d28721f659",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Private National Mortgage Acceptance Company, LLC",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Senior Fullstack Developer"
+      ],
+      "sample_apply_url": "https://careers.pennymac.com/jobs/39120-internal?lang=en-us",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "SynergisticIT",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 1,
+      "sample_titles": [
+        "Junior Software Engineer (Git)/Junior Data Scientist – Remote"
+      ],
+      "sample_apply_url": "https://www.adzuna.com/details/6003322147",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "TEKsystems",
+      "count": 1,
+      "share_pct": 3.6,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Lead Software Engineer (Direct Hire)"
+      ],
+      "sample_apply_url": "https://careers.teksystems.com/us/en/job/JP-006472998/Lead-Software-Engineer-Direct-Hire",
+      "sources": [
+        "jsearch"
+      ]
+    }
+  ],
+  "source_breakdown": {
+    "jsearch": 21,
+    "greenhouse": 7
+  },
+  "recency": {
+    "last_24h": 2,
+    "last_7d": 17,
+    "last_30d": 2,
+    "older_or_unknown": 7
+  },
+  "title_clusters": [
+    {
+      "title": "Lead Software Engineer Direct Hire",
+      "count": 18,
+      "avg_similarity": 0.783,
+      "variants": [
+        "Lead Software Engineer Direct Hire",
+        "Java Software Engineer",
+        "Software Engineer, Applications Software as a Service SaaS",
+        "Software Engineer AI Training",
+        "Technical Staff, Software Engineer IT Incentive Compensation",
+        "Lead Software Engineer Developer DevSecOps",
+        "Associate Software Engineer",
+        "Software Engineer Embedded Systems",
+        "Junior Software Engineer Git Junior Data Scientist Remote",
+        "Developer Embedded Systems Engineer",
+        "Application Developer Java & Web Technologies",
+        "Remote Full Stack Developer",
+        "Full Stack Developer",
+        "Senior Fullstack Developer",
+        "Part Time Remote AI Development Programmer",
+        "Remote Software Developer",
+        "Remote Senior Software Developer",
+        "Systems Engineer"
+      ]
+    },
+    {
+      "title": "AI Engineer, Internal Tools",
+      "count": 7,
+      "avg_similarity": 0.75,
+      "variants": [
+        "AI Engineer, Internal Tools",
+        "Data & Integration Engineer, Business Systems",
+        "Field Engineer",
+        "Forward Deployed Engineer",
+        "Marketing Engineer, GTM",
+        "PhD Intern, Security Engineer 2027",
+        "PhD Intern, Software Engineer Interaction Design 2027"
+      ]
+    },
+    {
+      "title": "Programmer IV Application Engineering 100% Remote",
+      "count": 2,
+      "avg_similarity": 0.802,
+      "variants": [
+        "Programmer IV Application Engineering 100% Remote",
+        ".NET Developer"
+      ]
+    },
+    {
+      "title": "Full Stack Web Developer",
+      "count": 1,
+      "avg_similarity": 0.731,
+      "variants": [
+        "Full Stack Web Developer"
+      ]
+    }
+  ],
+  "semantic_method": "gemini-embeddings",
+  "knowledge_graph": {
+    "nodes": [
+      {
+        "id": "role::center",
+        "label": "Software Engineer (Texas)",
+        "category": "role",
+        "weight": 28
+      },
+      {
+        "id": "title::lead software engineer direct hire",
+        "label": "Lead Software Engineer Direct Hire",
+        "category": "title",
+        "weight": 18
+      },
+      {
+        "id": "title::ai engineer, internal tools",
+        "label": "AI Engineer, Internal Tools",
+        "category": "title",
+        "weight": 7
+      },
+      {
+        "id": "title::programmer iv application engineering 100% remote",
+        "label": "Programmer IV Application Engineering 100% Remote",
+        "category": "title",
+        "weight": 2
+      },
+      {
+        "id": "title::full stack web developer",
+        "label": "Full Stack Web Developer",
+        "category": "title",
+        "weight": 1
+      },
+      {
+        "id": "skill::ai",
+        "label": "AI",
+        "category": "skill",
+        "weight": 17
+      },
+      {
+        "id": "skill::python",
+        "label": "Python",
+        "category": "skill",
+        "weight": 10
+      },
+      {
+        "id": "skill::java",
+        "label": "Java",
+        "category": "skill",
+        "weight": 9
+      },
+      {
+        "id": "skill::react",
+        "label": "React",
+        "category": "skill",
+        "weight": 9
+      },
+      {
+        "id": "skill::javascript",
+        "label": "JavaScript",
+        "category": "skill",
+        "weight": 8
+      },
+      {
+        "id": "skill::c++",
+        "label": "C++",
+        "category": "skill",
+        "weight": 6
+      },
+      {
+        "id": "employer::figma",
+        "label": "Figma",
+        "category": "employer",
+        "weight": 7
+      },
+      {
+        "id": "employer::turing",
+        "label": "Turing",
+        "category": "employer",
+        "weight": 3
+      },
+      {
+        "id": "employer::tx-hhsc-dshs-dfps",
+        "label": "TX-HHSC-DSHS-DFPS",
+        "category": "employer",
+        "weight": 2
+      },
+      {
+        "id": "employer::teksystems",
+        "label": "TEKsystems",
+        "category": "employer",
+        "weight": 1
+      },
+      {
+        "id": "employer::charles schwab",
+        "label": "Charles Schwab",
+        "category": "employer",
+        "weight": 1
+      }
+    ],
+    "edges": [
+      {
+        "source": "role::center",
+        "target": "title::lead software engineer direct hire",
+        "relation": "title_variant",
+        "weight": 18
+      },
+      {
+        "source": "role::center",
+        "target": "title::ai engineer, internal tools",
+        "relation": "title_variant",
+        "weight": 7
+      },
+      {
+        "source": "role::center",
+        "target": "title::programmer iv application engineering 100% remote",
+        "relation": "title_variant",
+        "weight": 2
+      },
+      {
+        "source": "role::center",
+        "target": "title::full stack web developer",
+        "relation": "title_variant",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "skill::ai",
+        "relation": "requires_skill",
+        "weight": 17
+      },
+      {
+        "source": "role::center",
+        "target": "skill::python",
+        "relation": "requires_skill",
+        "weight": 10
+      },
+      {
+        "source": "role::center",
+        "target": "skill::java",
+        "relation": "requires_skill",
+        "weight": 9
+      },
+      {
+        "source": "role::center",
+        "target": "skill::react",
+        "relation": "requires_skill",
+        "weight": 9
+      },
+      {
+        "source": "role::center",
+        "target": "skill::javascript",
+        "relation": "requires_skill",
+        "weight": 8
+      },
+      {
+        "source": "role::center",
+        "target": "skill::c++",
+        "relation": "requires_skill",
+        "weight": 6
+      },
+      {
+        "source": "role::center",
+        "target": "employer::figma",
+        "relation": "hired_by",
+        "weight": 7
+      },
+      {
+        "source": "role::center",
+        "target": "employer::turing",
+        "relation": "hired_by",
+        "weight": 3
+      },
+      {
+        "source": "role::center",
+        "target": "employer::tx-hhsc-dshs-dfps",
+        "relation": "hired_by",
+        "weight": 2
+      },
+      {
+        "source": "role::center",
+        "target": "employer::teksystems",
+        "relation": "hired_by",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "employer::charles schwab",
+        "relation": "hired_by",
+        "weight": 1
+      },
+      {
+        "source": "employer::teksystems",
+        "target": "skill::ai",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::charles schwab",
+        "target": "skill::ai",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::charles schwab",
+        "target": "skill::java",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::figma",
+        "target": "skill::ai",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::figma",
+        "target": "skill::python",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::figma",
+        "target": "skill::react",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::figma",
+        "target": "skill::javascript",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::turing",
+        "target": "skill::ai",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::turing",
+        "target": "skill::c++",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::turing",
+        "target": "skill::java",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::turing",
+        "target": "skill::javascript",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::turing",
+        "target": "skill::python",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::turing",
+        "target": "skill::react",
+        "relation": "demands_skill",
+        "weight": 1
+      }
+    ]
+  },
+  "web_benchmarks": [
+    {
+      "title": "Market Salary Summary",
+      "url": "",
+      "snippet": "The average software engineer salary in Texas in 2026 is $136,450 per year, with a median of $132,150. Texas employs 163,880 software engineers, with junior engineers earning around $82,600 and senior specialists reaching over $183,680. Texas is cost-effective compared to...",
+      "source": "tavily-summary"
+    },
+    {
+      "title": "Software engineer salary in Texas (2026)",
+      "url": "https://www.rippling.com/blog/software-engineer-salary-texas",
+      "snippet": "Software engineer salary in Texas (2026) The average software engineer salary in Texas is $136,450 per year. A small pool of very high earners pulls that average upward, so the median of $132,150 gives you a more reliable starting point...",
+      "source": "tavily"
+    },
+    {
+      "title": "Medium",
+      "url": "https://medium.com/@gloriajoycee/dallas-vs-austin-vs-houston-real-2026-software-engineer-salaries-cost-of-living-breakdown-42b758647520",
+      "snippet": "Dallas vs Austin vs Houston: Real 2026 Software Engineer Salaries & Cost of Living Breakdown Software Engineering Salaries: What Engineers Actually Earn in 2026 Salaries for software engineers in Texas hover 5–10% below national averages...",
+      "source": "tavily"
+    },
+    {
+      "title": "2026 Houston Tech Salary Guide & Hiring Trends Report",
+      "url": "https://www.soaltech.com/2026-houston-tech-salary-guide-hiring-trends-report-what-tech-talent-actually-costs",
+      "snippet": "What Houston Tech Salaries Actually Look Like in 2026 - Built In: $105,979 base, $111,542 total compensation for a software engineer salary in Houston, Texas. - ZipRecruiter: $140,881; middle 50% earning $114,600–$165,200. - Glassdoor...",
+      "source": "tavily"
+    },
+    {
+      "title": "Startup & Board Summary",
+      "url": "",
+      "snippet": "In Austin, Texas, Y Combinator startups are hiring software engineers. Positions include a Security Engineer at Vulcan Technologies with a salary range of $140K - $200K, a Senior Full Stack Software Engineer at Strac with a salary range of $140K - $210K, and a Software Engineer...",
+      "source": "tavily-summary"
+    },
+    {
+      "title": "Software Engineer jobs at Y Combinator startups in Austin | Y Combinator",
+      "url": "https://www.ycombinator.com/jobs/role/software-engineer/austin",
+      "snippet": "- Topkey (W21)Topkey (W21)•Customer Success ManagerFull-time•Support•$75K - $90K•Austin, TX, US / Nashville, TN, US - Kairox Systems (F26)Autonomous drones that fly and swimKairox Systems (F26)•Autonomous drones that fly and swimAutonomy...",
+      "source": "tavily"
+    },
+    {
+      "title": "Software Engineer jobs at Y Combinator startups in Dallas | Y Combinator",
+      "url": "https://www.ycombinator.com/jobs/role/software-engineer/dallas",
+      "snippet": "Creating a profile is free and founders reach out to you. - Corgi (S24)Corgi is building an AI financial infrastructure companyCorgi (S24)•Corgi is building an AI financial infrastructure companySoftware Engineer Full-time•Engineering•Full...",
+      "source": "tavily"
+    },
+    {
+      "title": "Jobs at Y Combinator startups in Austin | Y Combinator",
+      "url": "https://www.ycombinator.com/jobs/location/austin",
+      "snippet": "Jobs at Y Combinator startups in Austin Austin startup jobs added recently * Image 17Method Financial (S19)Financial connectivity API for consumer liabilities Method Financial (S19)•Financial connectivity API for consumer liabilitiesSenior...",
+      "source": "tavily"
+    }
+  ],
+  "evidence_postings": [
+    {
+      "job_id": "WGkxd0FpcHpGSm1OdExLOUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZV0pPZUZad056bENTVGhGTlZwTGFtWlFka0ZCWW05cWFGSlRZMVU1U2psRGNHcHFVMDVRUVRkR2VWSldiVWRuUkdsUk1GZHNjams0WTFSV2VtcEplVlpzVlRoTGVuUkxlbWhOYkRKdFVFeE9ia2xDV2s1dloyVjZia3hxTFVGcFFXZHlUekZQVjJ0aVJYUTJWRmhDZEZsSE0xUXlZemRvWXpCRlJFOXBXVmQ1VnpWRVMzRVNGMmxuTUdkaE9GaFNURXRUWjNCMFVWQnROMHhwT0ZGRkdpSkJTRTR3UlRkRlUwVnBiVXczZVhwR0xXaGFaMHR6YWtWV2EyWlBOVFpaYjFCQjpiYzQyY2YyNw",
+      "job_title": "Lead Software Engineer (Direct Hire)",
+      "employer_name": "TEKsystems",
+      "location": "Dallas, Texas, US",
+      "apply_url": "https://careers.teksystems.com/us/en/job/JP-006472998/Lead-Software-Engineer-Direct-Hire",
+      "posted_at": "2026-12-11T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        ".NET",
+        "AI",
+        "C#"
+      ]
+    },
+    {
+      "job_id": "X0U1UmZURExPXzZ0YVphQkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVWxsZGtZeE9VdzBaVU5xVjBOcmRHWlhkVEJqVlZCa1lXVm9ObGhaZEhWME5VTkxhRTEyY2pGcWRYVnphbE5HZWtkMVRqUnFNQzB5UTNGUmVrbE1URXRJU2s5ZldVbENaVEJIVUVwS1VHNVlWbTFHY2xoS2JrRm1aVEJyYTA5RE1FMTJYMVpmWVhaSlkyMDNha1pIYTNOUll6ZFhRVlJVUTJoV1NVUkxTUzFuWTNCVmNVb1NGMmxuTUdkaE9GaFNURXRUWjNCMFVWQnROMHhwT0ZGRkdpSkJTRTR3UlRkSE1WTkxXVWRrYURCeGQxOHdiVTB3YkZoNE9FVTVRVU53UzBGUjoxZWE3YWE3ZA",
+      "job_title": "Java Software Engineer",
+      "employer_name": "Charles Schwab",
+      "location": "Austin, Texas, US",
+      "apply_url": "https://www.schwabjobs.com/job/austin/java-software-engineer/33727/104495003888",
+      "posted_at": "2026-12-11T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "AWS",
+        "Apache Kafka",
+        "Azure",
+        "GCP",
+        "Generative AI",
+        "Git",
+        "Java"
+      ]
+    },
+    {
+      "job_id": "ZjRISkZlamNZVXVxV183N0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZV3hVYzBrNWVtbGFVV2RNZUhsQmIzTnlSMEk1YTFsc1NEaENOSHB1VjFaeFRWZE5jVk5TTlhocU0zTjNMVlJVYWtreFJqaE1RVUp5UlVJM1JVZEhVbVpCZWpGVFJYTkJVREppWVZKd2JHOXdia0pzTkZkVE5USlpPV0l0U0RCdFoySkZkbVp1YVhOVGJEVnJWVzlMTTFVd01UZGtlamxyV0dSelEzTnhVV3hEWjJSbGN6Y1NGMmxuTUdkaE9GaFNURXRUWjNCMFVWQnROMHhwT0ZGRkdpSkJTRTR3UlRkSU5qZFdka1F0VGtoVFEyMXJjazR4TlRKYVZYRklSMDB4WDJOUjpkOTUxZjBhNA",
+      "job_title": "Software Engineer, Applications (Software-as-a-Service / SaaS)",
+      "employer_name": "Fujitsu",
+      "location": "Richardson, Texas, US",
+      "apply_url": "https://www.indeed.com/viewjob?jk=e95b4abcb90f21f3",
+      "posted_at": "2026-12-11T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "SaaS"
+      ]
+    },
+    {
+      "job_id": "QlVkMzRwMVVyNFh5R2tPQUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVEJXTkdndE1VVXdiUzF3UVRkTlpHUldiMUY0T0U1dFNEbDRXbEZKY0hvd1VGSkdYelJ5TTB0NWJHbHhVMFJ3YzBkR1RFUjViV2xQVWxRNVpGWTRkV0oyVVVreFZVVmZPVjkyVW01V1RVOHlRMHRtY2xaTU5YYzFRV3czZFdGbFEwdzRVRVI1UldONVdHOTNXRU5TZUZaeGRtVjNiRzVtUVZZdE0wTnJjM1ZCU0ZOWGFuUVNGMmxuTUdkaE9GaFNURXRUWjNCMFVWQnROMHhwT0ZGRkdpSkJTRTR3UlRkSUxVRnVSRjlRVjNsU2VXWTNaREY0VmpFNGVtRldiazh4WkhaUjoyNzUxNmUwMQ",
+      "job_title": "Software Engineer (AI Training)",
+      "employer_name": "Alignerr",
+      "location": "",
+      "apply_url": "https://www.linkedin.com/jobs/view/software-engineer-ai-training-at-alignerr-4501094762",
+      "posted_at": "2026-12-11T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "C++",
+        "Go",
+        "Java",
+        "JavaScript",
+        "LLMs",
+        "Machine Learning",
+        "Python"
+      ]
+    },
+    {
+      "job_id": "WHdZTHZyUGlZVGR1WHZ2YkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXWGxRVG05emNUUTFiMDkzUkMwNWVrbEpZakJ6V0V4R01VTXlPSFozWWtOak1FaG5lRGhaU0dkRFNsRTJNa0l3YzBKb2JtbDVlRXRuVlVWdWFFSk5lRmxYTlVsS2VGRmtTUzFVYWxWTmFrdGpWV2h0Y3kxRVZGTXRTbXBoVTFSQmJrVlhNME5xWVdoUlRrWllSR0UwYkV4UVlsbG5kM1k0V1cxd2VVTnlhM2hTUjBoQ2JFSVNGMmxuTUdkaE9GaFNURXRUWjNCMFVWQnROMHhwT0ZGRkdpSkJTRTR3UlRkSFluVnBlakZqTXpBMlFUQk9ja1pMVVdaNlYweEVTSFkyY1hsUjoxZDRjODNkYw",
+      "job_title": "Technical Staff, Software Engineer IT- Incentive Compensation",
+      "employer_name": "Dell Technologies",
+      "location": "Round Rock, Texas, US",
+      "apply_url": "https://www.linkedin.com/jobs/view/technical-staff-software-engineer-it-incentive-compensation-at-dell-technologies-4500113678",
+      "posted_at": "2026-12-11T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": []
+    },
+    {
+      "job_id": "dXpwY2NfbzhxYTgwWG5WeEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVk51YlhaTU1UYzFUazlwY2t0dUxWOW5NREI0UTJwR1pGRTJRMXA1Wld0dlpFaDJNV2hPZERjMlpGUmlXR1J1WTNJM2RFUTJlVTVWZWtGWk1VMXVObmgxVjNsSE0yOW1aa1JvV1daeFVFUTJSbFJNWlZWc2VqSkhZemhYTlZGM1dIbHVjRlpXTUZsck1YTXdZa3hXVVZGeFlXTkhUVmd4Y21nNFUzRm1WMkowVldsZmNGOFNGMmxuTUdkaE9GaFNURXRUWjNCMFVWQnROMHhwT0ZGRkdpSkJTRTR3UlRkR01uWnFWV0p2U0c1Mk4yRTBlbXByTW5kTlNsWktlVkpzUld4bjpjMTRmMmRhNw",
+      "job_title": "Lead Software Engineer Developer - DevSecOps",
+      "employer_name": "Boeing",
+      "location": "Richardson, Texas, US",
+      "apply_url": "https://jobs.boeing.com/job/richardson/lead-software-engineer-developer-devsecops/185/104397567088",
+      "posted_at": "2026-12-08T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "CI/CD",
+        "DevSecOps",
+        "Docker",
+        "Kubernetes"
+      ]
+    },
+    {
+      "job_id": "c2p3WTFlbkROV0JHNUVKbkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVWgxZVRGVU5qTjFkemMyVW1Ob2VUSjBUREpsYUVwR2VYQmlSREJXVjJWWVpHUk5TMkV3TnpGWFJrRkVOWEp6UWs0eGNWcEpUSGQxYlZOTlYwUkZNMXBCZUdGWWNXWXRPRnBHYmpGelNrSmtkV05sWjJabVlXazBPRlpYTW1GWk4yOTVTM0pUVEVkRk4wTkdiMmwxTjNkaGFFaHZUak5RZWpGV1kyTnJlakJxT1RVNE5Fa1NGMmxuTUdkaE9GaFNURXRUWjNCMFVWQnROMHhwT0ZGRkdpSkJTRTR3UlRkRlVsUkhNa3hWYnpoMk9IbHFPRGcwYkhWMFluZ3hhRFo1Y0RSQjozNzFiOTlkYQ",
+      "job_title": "Associate Software Engineer",
+      "employer_name": "Fortive Corporation",
+      "location": "Highland Park, Texas, US",
+      "apply_url": "https://www.adzuna.com/details/6001439416",
+      "posted_at": "2026-12-12T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "Agile",
+        "C#",
+        "CI/CD",
+        "Git",
+        "Go",
+        "Java",
+        "Python"
+      ]
+    },
+    {
+      "job_id": "M2NFRVozUUEwRUtqWFFLdEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbVJQYldWRlNtczJaSFl6TkdjNVoyWjRPRkZsVlhGNVFYVk1kSEJFWkZaS2VWTlNWbWN3WHpkTVRsSTBlRkpIT1hOeExWQk9aMkZZUkZoSmFVOHpSWEV0WmpaclkwZ3hRbEI2Tm1ZMFduUldkVU4yYTJkRGNFdFFNRzl0WHpBeWQzQk1VV1paZUdaaE1IbGpaMDlJYzNOamVWTlBORU5MVmpacE9UbFZWazA0TlVSTlprVVNGMmxuTUdkaE9GaFNURXRUWjNCMFVWQnROMHhwT0ZGRkdpSkJTRTR3UlRkR1ZGZG9SSGxFVkhoVU5tSmpjREpPVlVJdFNUUmZiMkY2T1VwMzo4MjIxMTEzYw",
+      "job_title": "Software Engineer – Embedded Systems",
+      "employer_name": "Blue Signal Search",
+      "location": "Fort Worth, Texas, US",
+      "apply_url": "https://www.linkedin.com/jobs/view/software-engineer-%E2%80%93-embedded-systems-at-blue-signal-search-4498743002",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "C",
+        "C++",
+        "Embedded Systems",
+        "Linux"
+      ]
+    },
+    {
+      "job_id": "T3RWYV9HTkRSOXVfZnEzMkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZa0k1WlZFMGJEUllYMWRRUmpVeGJVVTVORXhrYWpKdE5GSnNZbE5LUjFOWFNtZDZTMDFqZDB4S1NrMUdjSE16WVROc1FraGlaMFJhYTNrNVREVnBSV05JZGxSc00xWk9TVE5sUlRWZmFWZ3hRbkkzZUc1MlEzZ3hNbUpqU0RkQ1JYZGZRWGhFZWt0U1dIZzJUMWRqU1VOUmJVUnhOVFZRYjNJd1kzWlJaMk5FYTNSNWNrb1NGMmxuTUdkaE9GaFNURXRUWjNCMFVWQnROMHhwT0ZGRkdpSkJTRTR3UlRkSFYzcHhRMmcwUmtReVJYZFpWM2xmZUV4RWJuRjZWRUYxVVVWMzplOWNhMjJkZQ",
+      "job_title": "Junior Software Engineer (Git)/Junior Data Scientist – Remote",
+      "employer_name": "SynergisticIT",
+      "location": "Highland Park, Texas, US",
+      "apply_url": "https://www.adzuna.com/details/6003322147",
+      "posted_at": "2026-12-13T22:00:00.000Z",
+      "annual_salary_midpoint": 124500,
+      "skills": [
+        "AI",
+        "Git",
+        "Java",
+        "Machine Learning",
+        "Python",
+        "Statistics"
+      ]
+    },
+    {
+      "job_id": "gh_figma_6233043004",
+      "job_title": "AI Engineer, Internal Tools",
+      "employer_name": "Figma",
+      "location": "San Francisco, CA • New York, US",
+      "apply_url": "https://boards.greenhouse.io/figma/jobs/6233043004?gh_jid=6233043004",
+      "posted_at": "2026-10-27T14:11:12-04:00",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "Python",
+        "React",
+        "TypeScript"
+      ]
+    },
+    {
+      "job_id": "gh_figma_6233040004",
+      "job_title": "Data & Integration Engineer, Business Systems",
+      "employer_name": "Figma",
+      "location": "San Francisco, CA • New York, US",
+      "apply_url": "https://boards.greenhouse.io/figma/jobs/6233040004?gh_jid=6233040004",
+      "posted_at": "2026-10-27T14:10:49-04:00",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "ETL",
+        "Python",
+        "SQL",
+        "Snowflake"
+      ]
+    },
+    {
+      "job_id": "gh_figma_6181922004",
+      "job_title": "Field Engineer",
+      "employer_name": "Figma",
+      "location": "San Francisco, CA • New York, US",
+      "apply_url": "https://boards.greenhouse.io/figma/jobs/6181922004?gh_jid=6181922004",
+      "posted_at": "2026-11-02T14:45:09-05:00",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "API",
+        "JavaScript",
+        "TypeScript"
+      ]
+    },
+    {
+      "job_id": "gh_figma_6158162004",
+      "job_title": "Forward Deployed Engineer",
+      "employer_name": "Figma",
+      "location": "San Francisco, CA • New York, US",
+      "apply_url": "https://boards.greenhouse.io/figma/jobs/6158162004?gh_jid=6158162004",
+      "posted_at": "2026-10-27T13:40:12-04:00",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "GraphQL",
+        "React",
+        "TypeScript"
+      ]
+    },
+    {
+      "job_id": "gh_figma_6280180004",
+      "job_title": "Marketing Engineer, GTM",
+      "employer_name": "Figma",
+      "location": "San Francisco, CA • New York, US",
+      "apply_url": "https://boards.greenhouse.io/figma/jobs/6280180004?gh_jid=6280180004",
+      "posted_at": "2026-12-08T16:41:45-05:00",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "CSS",
+        "HTML",
+        "JavaScript"
+      ]
+    },
+    {
+      "job_id": "gh_figma_6238015004",
+      "job_title": "PhD Intern, Security Engineer (2027)",
+      "employer_name": "Figma",
+      "location": "San Francisco, CA • New York, US",
+      "apply_url": "https://boards.greenhouse.io/figma/jobs/6238015004?gh_jid=6238015004",
+      "posted_at": "2026-10-28T20:08:03-04:00",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "Cryptography",
+        "Security"
+      ]
+    },
+    {
+      "job_id": "gh_figma_6241542004",
+      "job_title": "PhD Intern, Software Engineer - Interaction Design (2027)",
+      "employer_name": "Figma",
+      "location": "San Francisco, CA • New York, US",
+      "apply_url": "https://boards.greenhouse.io/figma/jobs/6241542004?gh_jid=6241542004",
+      "posted_at": "2026-11-04T11:53:19-05:00",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "React",
+        "TypeScript"
+      ]
+    },
+    {
+      "job_id": "NmlNajJEMHJwMk5xTC1OMUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbVpLYUVVeFdGQTJOR0ZuYzNocmRVWkVTRWQ0Y21oS1kzWTRZMFpsTWs4d2NYTmZlVUowVUhsdVRXaFZiVEoyVDNoMlIybzJOMnBGTVZCTlpsaFpMV1YxUTNjMldYZFZRa3N4VVROTVFWQTJabVphUkdaaE5ITmhSVXROVDBjNVRrUllTV0pCZEdGbFVsOW1WRlJ1YjJ0d2QwRjJlRTlPWWs5NGJqbFNaRzFOVmsxb2VFSVNGM0JuTUdkaFgyVTRUVkJEWjNWeU9GQnJiMTlTYzBGWkdpSkJTRTR3UlRkSFdWVldaV3RxYVd0emJFd3dRa2RZVTE5RFJXc3RXbXhKV0hwUjo5OTNkYzJiYg",
+      "job_title": "Full-Stack Web Developer",
+      "employer_name": "Ivanti",
+      "location": "Austin, Texas, US",
+      "apply_url": "https://www.monster.com/job-openings/full-stack-web-developer-austin-tx--f3b51b01-1460-40a7-a7a4-74d28721f659",
+      "posted_at": "2026-12-11T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        ".NET",
+        "AI",
+        "C#",
+        "JavaScript",
+        "Node.js",
+        "React",
+        "SQL"
+      ]
+    },
+    {
+      "job_id": "RkEyb3hWbGhBZ0FDYmZCZEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZbm93YjJkV1NsVjVWMHRMY1VaNlRqVXhhRXBWVXpNM2NWbDZYMDkzYTFwcFIxZzBPREJpWWpkVFIzcDRSVnBGUkRCSFFUbDZUVkp0TVc1SVdtOHdZM1ZGVVRoeFp6WnNWbGhvWHpsSmFXTkRhRE41YzNaUVZsQTBWbEkwTjJaR1kyZzVablp2ZUhwQ01saEVSV1pEUzA1emJ6TlJWVTFXTW00NFVFcHVkR1JaZEdOR1NrY1NGM0JuTUdkaFgyVTRUVkJEWjNWeU9GQnJiMTlTYzBGWkdpSkJTRTR3UlRkRlJsSjBZVGxpTkVRNVpFZFZjRGh3TlhaSVkydEVhVzB5VlRSbjoxMTdjZWEwYg",
+      "job_title": "Developer (Embedded Systems Engineer)",
+      "employer_name": "Ericsson",
+      "location": "Plano, Texas, US",
+      "apply_url": "https://jobs.ericsson.com/careers/job/563121777637022-developer-embedded-systems-engineer--plano-texas-united-states",
+      "posted_at": "2026-12-07T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "5G",
+        "LTE",
+        "MAC",
+        "PDCP",
+        "RLC",
+        "RRC",
+        "S1AP",
+        "X2AP"
+      ]
+    },
+    {
+      "job_id": "bUdEN0EwU3FWRHlVLTBkcEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVFl5WldOS1oxVkZZMkptV2pBMFJrOTRWemwxVEd0alZGOVJZVWN6TFcxVVdUUXpXVGQxVms5QmQwOTNZVkpNU0RGSlNVcHNTMlptTFRKTE9VcFFVRVppUmxGMWVtd3djVkpHTFZkMVJXWm1VVVUxVm5BMGVsVndNelJCYTE5WFRsTkNURjl1TlVaMk0wbFpjaTFGWWxCbmMwdzNaMHRsVDJSTU1YTmZkVEZPVDNCNU16Y1NGM0JuTUdkaFgyVTRUVkJEWjNWeU9GQnJiMTlTYzBGWkdpSkJTRTR3UlRkSFJqUlhRVGRyTFdJMFUyNXdTRk5RVmt4TVJrTnFZV1pXUm1KQjo5YmM0ZjlkYg",
+      "job_title": "Application Developer – Java & Web Technologies",
+      "employer_name": "Hays",
+      "location": "San Antonio, Texas, US",
+      "apply_url": "https://www.linkedin.com/jobs/view/application-developer-%E2%80%93-java-web-technologies-at-hays-4500400654",
+      "posted_at": "2026-12-09T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Java",
+        "Microservices",
+        "REST APIs",
+        "Spring Boot",
+        "Telecom Service Assurance",
+        "Web Technologies"
+      ]
+    },
+    {
+      "job_id": "U3h3V2lCSnNYaXNmdmpjQUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXblZEUm01YWVVdFpaR053UjFvNVRGTkZTVTh3TTJsa01sbG5aWFYzVW1KM2RGVlZkV2hzTkY5SE5tOTFkR0o2V1hKaGJTMWpSM0pPTVVoM1dGbHpVRFJOVnpseFYzSkdYMko0TkRnek5GOXRTM1E0UTNWT1Z6RXdMV1ZVZVRCcVIwWldORTE2YVVwVVZYQkdiWGRpTWpoQ1ZYRTVVamhCUWpaNlMxVmhhVm8zTFRaRWFVd1NGM0JuTUdkaFgyVTRUVkJEWjNWeU9GQnJiMTlTYzBGWkdpSkJTRTR3UlRkSFdETm9WM2RuYjFGdVlXSllhelJpWkROMFVIUmlTbkY1TlU1bjoyZTZkNDg2Mw",
+      "job_title": "Remote Full Stack Developer",
+      "employer_name": "Turing",
+      "location": "",
+      "apply_url": "https://www.monster.com/job-openings/remote-full-stack-developer-dallas-tx--950b1435-88f7-4d66-8547-0b41cfff954a",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "AI Systems",
+        "C++",
+        "Java",
+        "JavaScript",
+        "Machine Learning",
+        "Python",
+        "React"
+      ]
+    },
+    {
+      "job_id": "YUlEanVvajZKcjZWMFV6QUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVzlMYTJGc1ZURlJNbEkzTm5KT2JUUjFiWFJNU21Wb1gyRnVhR2xzVFRkdE1YWTNjVkJ6VDI5RVZtWlFlWGRNVmpOc2R5MDNMVlZQVjJ0TmJXWXdRV2s1VFRkcGQyVnhNakpLYnpWUFRETnhkV2wwY1hSck1rTlZVRkpqTUVweFNHZFFaMDluUkRVdFFUbG9TMlZ5T1ROT1pFRjNTbE56UkdkUlNuQlhja2RXYmxaTlJFUVNGM0JuTUdkaFgyVTRUVkJEWjNWeU9GQnJiMTlTYzBGWkdpSkJTRTR3UlRkRllucGFPV2h3Tmtadk5FdG9SamhZYkhoak0yZG1WM1V4YjFCMzoxMTA5ZmVkMg",
+      "job_title": "Programmer IV - Application Engineering - 100% Remote",
+      "employer_name": "TX-HHSC-DSHS-DFPS",
+      "location": "Austin, Texas, US",
+      "apply_url": "https://careers.hhs.texas.gov/hhscjobs/job/AUSTIN-Programmer-IV-Application-Engineering-100-Remote-TX-78751/1452563700/",
+      "posted_at": "2026-11-19T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Application Engineering"
+      ]
+    },
+    {
+      "job_id": "OXVwUm9QbmNIYkxvYm1CbUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVjl5WjJGQk1qSkNNMGxWU0c1dWNHdGxSMUY1TW1sc1dVVTRWelpOT1VReFZ6Vm9NelJJTVRCTFJVZ3lSMjlrVVRZMlgzWnFkM0pHYlhoMGJVbG9PRVEyZFZSMGNVSlVVM2haU2paaFozUndNa1IwTW1aaWR5MHpRV1pPTTFaVWEzaGtaRFF4VGtaS1pWazRjMGRyTTJZeFoxVkNlRTlPZW5wbE5rOWFXVlpEVkRWSmNVb1NGM0JuTUdkaFgyVTRUVkJEWjNWeU9GQnJiMTlTYzBGWkdpSkJTRTR3UlRkSGRDMWFYMnBFZUZWWGJWVmhObEI1VWxaZllYbExWbXRhVmpsbjo0ZDAyYzJmYw",
+      "job_title": "Full Stack Developer",
+      "employer_name": "Elevance Health",
+      "location": "Cedar Hill, Texas, US",
+      "apply_url": "https://www.adzuna.com/details/6001438452",
+      "posted_at": "2026-12-12T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Full Stack Development"
+      ]
+    },
+    {
+      "job_id": "eUxDcHl4ZDVnOUVMQVk4QkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXamxxTld3MlNqQm9XazlTVlZoT1lqTmtRazFEUmxCT2FucFBRMXBoVDJvd01YQmhURkpzYVhwMGRuVlpVa2w1VWtsYVJXaFNOMmgyZWtvNFZIYzVaMnBZYVhGUFluSXdVV2hqYTJKS2VtNUljbEI2TTJZemVYUTFZa1UxVjNjNVozRlROazFyTjNneFdHZG5kWEpCYmpOelFYZHJkVWt5U2tOSVdqWXdVekpLZEZFMGFYWVNGM0JuTUdkaFgyVTRUVkJEWjNWeU9GQnJiMTlTYzBGWkdpSkJTRTR3UlRkR09IWmZMVzlHWVZGc1JsbEdTalpYVkZFeGRHTkZhUzFrYmxSMzo5MDUxMGI3MQ",
+      "job_title": "Senior Fullstack Developer",
+      "employer_name": "Private National Mortgage Acceptance Company, LLC",
+      "location": "Carrollton, Texas, US",
+      "apply_url": "https://careers.pennymac.com/jobs/39120-internal?lang=en-us",
+      "posted_at": null,
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AWS",
+        "Agile",
+        "CI/CD",
+        "Docker",
+        "Fullstack Development",
+        "Git",
+        "Kubernetes",
+        "Linux"
+      ]
+    },
+    {
+      "job_id": "UGRPVEdoVW9xZTc1VjFBNUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVmhhYkZoVFFqaGxMVGd4WkZaaFYycG9WVVpLTURKdFEwdExjVWhWYzJKRVVDMVNZa2xoTURGeVRFdHFOWFJ4WkZrNFpqaEhRVFJ2Y1ZKVWVYbzNWVFZHUlRReFRrcFFNamgzT0hCelJrdG1SRVJXWkhaMVJuZDNhVTkyYzFwdlRWazRMVTh0VWtWMGNtOVZTMEk1YWpaVk5IQjNlRkpYWVVwblNXdGhTRk00WlV4U1lqVVNGM0JuTUdkaFgyVTRUVkJEWjNWeU9GQnJiMTlTYzBGWkdpSkJTRTR3UlRkRmVGTkRNSGczWW14NU5EVTRURXhsUjE5SVgyOWhiakZLTUUxQjo5NmEwYzQxNA",
+      "job_title": ".NET Developer",
+      "employer_name": "TX-HHSC-DSHS-DFPS",
+      "location": "Austin, Texas, US",
+      "apply_url": "https://careers.hhs.texas.gov/hhscjobs/job/AUSTIN-_NET-Developer-TX-78751/1457389600/",
+      "posted_at": "2026-12-08T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        ".NET"
+      ]
+    },
+    {
+      "job_id": "RnRJZXI5bnRkUHhIVUk3c0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZalZrUjNRNGFIcEtYM1ZQVG1ONGVWZDVZMmxITFU5dU5DMXhiSEZzWDBVNFJDMUJVV1pxZUZoWGN6aERjWE15VEVacFlVeENiVEl3TlhKVVltdFNiVTVvVVdSWFgxZFdNVEExTnpOUWRIRjNWM0JCYm5JNVZFbHNWRE01YmpsNGMzUktiV1pMVjNoR1VXeEliVUprUjJVMFFWSjRiQzFDVlVFemVFWlZlR1YzZFcxUGVFc1NGM0ZuTUdkaE5ETlFSalJsVHpKeWIxQXdjMGhyT0VGSkdpSkJTRTR3UlRkSFYzZEhSVU5PYlZGMGVGTXlUV2xhVkdaTFVEazVkVTlSVkU1QjplZTUyNTkxMw",
+      "job_title": "Part-Time Remote AI Development Programmer",
+      "employer_name": "DataAnnotation",
+      "location": "College Station, Texas, US",
+      "apply_url": "https://salutemyjob.com/jobs/part-time-remote-ai-development-programmer-college-station-texas/3117042607-2/",
+      "posted_at": "2026-12-13T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "AI Development",
+        "C#",
+        "C++",
+        "Frontend",
+        "Go",
+        "Java",
+        "JavaScript"
+      ]
+    },
+    {
+      "job_id": "UkJHSm5IcDVvSFdNZWlibUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVWxxVTFCYVdIcHNXa2xVT0ZreE5tNWFMVU5GTUhOc2NVTTNiSHBRU0d0UWVtWkNNREozYVhwQ05WTnpUVmxTVjJsbGRYUlNWM1UwT0ZwNE5rUktjUzAyVGpSeWNtVjBNMmRoUVdRME1rUlJkbVpJZDNJeFlUWlFia2RmUlhCa1pubzVUWE5PTjFkVGFHNWljMk0xYzI1b05uSkdjakZpY0RGcFdGSnlPWFE1WTNsTExYQVNGM0ZuTUdkaE5ETlFSalJsVHpKeWIxQXdjMGhyT0VGSkdpSkJTRTR3UlRkSFRuVlRNMEZXYlhSSk5FTllWekJTVW5CYVR6QmlVVlZzZHpobjpmMDY3ZjMyYg",
+      "job_title": "Remote Software Developer",
+      "employer_name": "Turing",
+      "location": "",
+      "apply_url": "https://www.monster.com/job-openings/remote-software-developer-dallas-tx--fbe7c2e5-3e19-4eb4-bc53-50b733bb01ee",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "AI Systems",
+        "C++",
+        "Java",
+        "JavaScript",
+        "Python",
+        "React",
+        "Rust"
+      ]
+    },
+    {
+      "job_id": "TmFfdlBiU0tub01aLXhISkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVk5VZGt4TlJHc3RZVWgxZEZSd1RtSldZV1pwVUdwcFZIZHBlRUpCU21OaGRsUlVSVzVzWWxadWMwWkdkM2xEU0ZWT1VHdHBWRmxRVDFob2MyazNORlJ0TjBKcFZWTlZTRmQ1TkVkS1IwRnRWM013TFU5Qlh6bG9kRlo1TTNGSFpscGhVRWgzUWxORFRuQTJNak01Tkc5SUxWWjJPV1JITm1sYVltTmhlVmQ2YVhGbE5VY1NGM0ZuTUdkaE5ETlFSalJsVHpKeWIxQXdjMGhyT0VGSkdpSkJTRTR3UlRkR1N6TjZSRVZEZUdsV1RGRkljVmQxT0MxdVN6TndVR3htTWpobjpmNTE4YzExMg",
+      "job_title": "Remote Senior Software Developer",
+      "employer_name": "Turing",
+      "location": "",
+      "apply_url": "https://www.monster.com/job-openings/remote-senior-software-developer-fort-worth-tx--dcf7024f-9623-4b14-8841-3e8a8e7d0d2b",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "AI Systems",
+        "C++",
+        "Java",
+        "JavaScript",
+        "Machine Learning",
+        "Python",
+        "React"
+      ]
+    },
+    {
+      "job_id": "Zmo5emZQaFJLeHJqbHFVcEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZbTU0VTBkUVpsUlhPWEJPVkdoWFJUaFlaRGN4UjA5QmRIY3liRmM1WDJ4U1ZuVlVWMUpTVmpReWRXcFliVTVXYTJsRlZsaG1WMTlHVWtkclRXVlZZVGQxVTIwM2NHOUVVVWt0VWxsRVJteDJYell6U0U1WFdUbFJXWGhzUmxWcVFsTTNlR0paTUdwaGN6VkxTREpaVDJOUk5sbFdPRWRuUmtOaFdVeG1kbWt5UkZCMVVrNFNGM1IzTUdkaExYcE1Ra3hpUkd0UVNWQTROVWRoYjBFMEdpSkJTRTR3UlRkSFprUnRTa1pwYmxOQlZGSnpTa1YxYjNSSVpYbGxTVVpQYkRWQjoxYTBhYjQyNA",
+      "job_title": "Systems Engineer",
+      "employer_name": "Actalent",
+      "location": "Webster, Texas, US",
+      "apply_url": "https://careers.actalentservices.com/us/en/job/JP-006476069/Systems-Engineer",
+      "posted_at": "2026-12-13T23:00:00.000Z",
+      "annual_salary_midpoint": 135200,
+      "skills": [
+        "Verification & Validation"
+      ]
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Software Engineer",
+    "salary_band": "USD 129,850 annual median (low confidence: 2/28 postings disclosed pay)",
+    "top_skills": [
+      "AI",
+      "Python",
+      "Java",
+      "React",
+      "JavaScript"
+    ]
+  },
+  "hiring_outlook": {
+    "status": "Competitive",
+    "reason": "Observed posting demand shows 28 active roles across multiple major tech employers like Figma and Turing, indicating a competitive hiring landscape (demand-side proxy; candidate supply not directly observed)."
+  },
+  "run_notes": {
+    "questions_and_answers": [
+      {
+        "question": "Which specific discipline or job title do you mean by 'Engineer' (e.g., Software Engineer, Data Analyst, DevOps Engineer)? | 'Texas' is a broad region — should I search across all of Texas or focus on a specific city/metro?",
+        "answer": "Software Enginner in Texas"
+      },
+      {
+        "question": "'Texas' is a broad region — should I search across all of Texas or focus on a specific city/metro?",
+        "answer": "Software Enginner in Texas"
+      },
+      {
+        "question": "Approve or customize search plan queries",
+        "answer": "{\"primary_query\": \"Software Engineer in Texas\", \"alternative_queries\": [\"Software Developer in Texas\", \"Software Engineer startup Texas\"]}"
+      }
+    ],
+    "postings_fetched": 55,
+    "postings_analysed": 28,
+    "search_retries": 2,
+    "assumptions": [
+      "Applied remembered preferences from LangGraph Store (work_mode=All, experience=2-5).",
+      "Used statewide search for Texas as the user did not specify a city.",
+      "Queried 11 native ATS board(s) (Greenhouse/Lever/Ashby) and added 15 structured startup posting(s) into unique_jobs.",
+      "Included external web benchmarks via tavily (tagged Low directional confidence; snippets only, not counted as job postings).",
+      "Queried startup ATS & startup boards (Wellfound/YC/Greenhouse/Lever/Ashby/Cutshort) as web snippets (not counted in structured posting volume).",
+      "Broadened search (retry 1/2) because initial results were below threshold.",
+      "Broadened search (retry 2/2) because initial results were below threshold.",
+      "Hourly pay annualized assuming 2,080 hours/year.",
+      "Confidence thresholds: High (>=35% & >=5 postings, min n=10); Medium (>=15% & >=3 postings, min n=5); Low otherwise."
+    ],
+    "errors_encountered": [],
+    "cost_metrics": {
+      "llm_calls": 14,
+      "input_tokens": 23291,
+      "output_tokens": 10606,
+      "total_tokens": 33897,
+      "estimated_cost_usd": 0.004822,
+      "external_api_calls": {
+        "jsearch": 5,
+        "ats": 3,
+        "web_benchmarks": 2,
+        "embeddings": 1
+      },
+      "cache_hits": 8,
+      "token_tracking_mode": "mixed"
+    }
+  }
+}

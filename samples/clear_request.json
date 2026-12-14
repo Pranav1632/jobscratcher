@@ -1,27 +1,34 @@
 {
   "role": "Data Analyst",
   "location": "Bangalore",
-  "summary": "Demand volume for Data Analyst roles in Bangalore stands at 18 total postings, with active hiring driven by employers such as Moody's and S&P Global. Compensation is entirely undisclosed across all analyzed postings. Core technical requirements center heavily on Data Analysis, Python, and SQL.",
+  "generated_at_utc": "2026-12-14T17:27:27Z",
+  "data_quality_note": null,
+  "summary": "The Bangalore job market for Data Analysts features 35 total active postings distributed across various prominent employers like Moody's, PwC Acceleration Center India, and Amazon Science. Compensation details are currently entirely undisclosed across all analyzed postings. The most frequently required technical skills include Data Analysis, Python, and SQL.",
   "insights": [
     {
-      "finding": "Data Analysis is the most frequently requested skill, appearing in 10 postings.",
+      "finding": "Data Analysis is the most explicitly cited core requirement found across the analyzed postings.",
       "confidence": "High",
-      "posting_count": 10
+      "posting_count": 13
     },
     {
-      "finding": "Python and SQL are tied as prominent technical skills, each found in 7 postings.",
-      "confidence": "High",
+      "finding": "Python and SQL are heavily demanded core programming skills for these roles.",
+      "confidence": "Medium",
+      "posting_count": 11
+    },
+    {
+      "finding": "AI and Power BI are frequently highlighted technical proficiencies in job requirements.",
+      "confidence": "Medium",
       "posting_count": 7
     },
     {
-      "finding": "Power BI is required in 5 postings as a core business intelligence competency.",
+      "finding": "Excel proficiency appears as a specified requirement in several data analyst job descriptions.",
       "confidence": "Medium",
-      "posting_count": 5
+      "posting_count": 6
     },
     {
-      "finding": "Generative AI and Machine Learning each appear in 4 postings, indicating emerging advanced skill demands.",
+      "finding": "Azure cloud services and Data Visualization expertise are requested in a subset of postings.",
       "confidence": "Medium",
-      "posting_count": 4
+      "posting_count": 5
     }
   ],
   "compensation": {
@@ -38,84 +45,96 @@
   "top_skills": [
     {
       "name": "Data Analysis",
-      "count": 10,
-      "share_pct": 55.6,
+      "count": 13,
+      "share_pct": 37.1,
       "confidence": "High"
     },
     {
       "name": "Python",
-      "count": 7,
-      "share_pct": 38.9,
-      "confidence": "High"
+      "count": 11,
+      "share_pct": 31.4,
+      "confidence": "Medium"
     },
     {
       "name": "SQL",
+      "count": 11,
+      "share_pct": 31.4,
+      "confidence": "Medium"
+    },
+    {
+      "name": "AI",
       "count": 7,
-      "share_pct": 38.9,
-      "confidence": "High"
+      "share_pct": 20.0,
+      "confidence": "Medium"
     },
     {
       "name": "Power BI",
-      "count": 5,
-      "share_pct": 27.8,
-      "confidence": "Medium"
-    },
-    {
-      "name": "Generative AI",
-      "count": 4,
-      "share_pct": 22.2,
-      "confidence": "Medium"
-    },
-    {
-      "name": "Machine Learning",
-      "count": 4,
-      "share_pct": 22.2,
-      "confidence": "Medium"
-    },
-    {
-      "name": "Azure",
-      "count": 3,
-      "share_pct": 16.7,
-      "confidence": "Medium"
-    },
-    {
-      "name": "AWS",
-      "count": 3,
-      "share_pct": 16.7,
+      "count": 7,
+      "share_pct": 20.0,
       "confidence": "Medium"
     },
     {
       "name": "Excel",
-      "count": 2,
-      "share_pct": 11.1,
+      "count": 6,
+      "share_pct": 17.1,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Azure",
+      "count": 5,
+      "share_pct": 14.3,
+      "confidence": "Medium"
+    },
+    {
+      "name": "Data Visualization",
+      "count": 4,
+      "share_pct": 11.4,
       "confidence": "Low"
     },
     {
-      "name": "GCP",
-      "count": 2,
-      "share_pct": 11.1,
+      "name": "Statistics",
+      "count": 4,
+      "share_pct": 11.4,
       "confidence": "Low"
     },
     {
       "name": "Agile",
-      "count": 2,
-      "share_pct": 11.1,
+      "count": 4,
+      "share_pct": 11.4,
       "confidence": "Low"
     },
     {
-      "name": "Databricks",
-      "count": 2,
-      "share_pct": 11.1,
+      "name": "Pandas",
+      "count": 3,
+      "share_pct": 8.6,
+      "confidence": "Low"
+    },
+    {
+      "name": "Tableau",
+      "count": 3,
+      "share_pct": 8.6,
       "confidence": "Low"
     }
   ],
   "top_employers": [
     {
-      "name": "Moody's",
-      "count": 2
+      "name": "Symphoni HR",
+      "count": 1
     },
     {
-      "name": "S&P Global",
+      "name": "PwC Acceleration Center India",
+      "count": 1
+    },
+    {
+      "name": "Moody's",
+      "count": 1
+    },
+    {
+      "name": "IFOCUS SYSTEC (INDIA) PVT. LTD.",
+      "count": 1
+    },
+    {
+      "name": "Expleo Group",
       "count": 1
     },
     {
@@ -123,100 +142,579 @@
       "count": 1
     },
     {
-      "name": "Talent Leads Consultants",
+      "name": "Paytm",
       "count": 1
+    },
+    {
+      "name": "Mphasis",
+      "count": 1
+    },
+    {
+      "name": "Info Edge",
+      "count": 1
+    },
+    {
+      "name": "Yash Technologies",
+      "count": 1
+    }
+  ],
+  "company_directory": [
+    {
+      "name": "ALTEN India",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "ALTEN - Data Analyst - Data Modeling &amp; Integration"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/alten-data-analyst-data-modeling-amp-integration-at-alten-india-4497358642",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Advanced Micro Devices, Inc",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "IT Analyst"
+      ],
+      "sample_apply_url": "https://careers.amd.com/careers-home/jobs/102066?lang=en-us",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Amazon Science",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Senior Applied Scientist, AB Data Analytics and Insights"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/senior-applied-scientist-ab-data-analytics-and-insights-at-amazon-science-4498790385",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Coface",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Junior DOC Analyst APR"
+      ],
+      "sample_apply_url": "https://in.talent.com/view?id=649720032066606779",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Cognizant",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Business Analyst"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/business-analyst-at-cognizant-4489277182",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "College KakshA",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Data Analytics Intern \u2013 Excel, SQL & Power BI"
+      ],
+      "sample_apply_url": "https://www.fundocareer.com/joblist/177899",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Electrolux Group",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Technical Business Analyst - Procurement"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/technical-business-analyst-procurement-at-electrolux-group-4499135797",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Expleo Group",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Data Analyst, SQL, Business Intelligence"
+      ],
+      "sample_apply_url": "https://in.jooble.org/rjdp/-2677207658501628251",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "FedEx",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "FedEx - Data Analyst Lead I"
+      ],
+      "sample_apply_url": "https://www.hirist.com/j/fedex-data-analyst-lead-i-1686274?ref=kp_prm&jobPos=12",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Federal Express Corporation AMEA",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Data Analyst - Senior"
+      ],
+      "sample_apply_url": "https://careers.fedex.com/data-analyst-senior/job/BB3E4E281870802B9B988FDC6C67AF72",
+      "sources": [
+        "jsearch"
+      ]
     },
     {
       "name": "First Citizens India",
-      "count": 1
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Lead Data Analyst \u2013 Enterprise Data & Analytics"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/lead-data-analyst-%E2%80%93-enterprise-data-analytics-at-first-citizens-india-4497603461",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Genpact India Pvt. Ltd.",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Business Analyst - Enterprise Programs 4B"
+      ],
+      "sample_apply_url": "https://www.simplyhired.co.in/job/JdnXNjRLZUhWyl1kqX7MwXWHeBYRNQK5XJaeASaz-3nQmNXEcY6I6Q",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Glean",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "AI Data Analyst"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/ai-data-analyst-at-glean-4477990828?refId=2xsJeKHV17OK8yZhY24TIA%3D%3D&trackingId=mb7kI7Ym3lKHBBt3Bwhl8g%3D%3D",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "HARMAN India",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Analyst-MDM Data Steward"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/analyst-mdm-data-steward-at-harman-india-4497427670",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Haleon",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Sustainability Data and Tracking-1"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/sustainability-data-and-tracking-1-at-haleon-4500957642",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Huxley",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 1,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "TPM Business Analyst - 12 month contract (fixed)"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/tpm-business-analyst-12-month-contract-fixed-at-huxley-4499878486",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "IDFC FIRST Bank",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Data Analyst - Cx"
+      ],
+      "sample_apply_url": "https://careers.idfcfirst.bank.in/in/en/job/P-226390/Data-Analyst-Cx",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "IFOCUS SYSTEC (INDIA) PVT. LTD.",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Data Analyst - Powerbi, Power Query"
+      ],
+      "sample_apply_url": "https://www.shine.com/jobs/data-analyst-powerbi-power-query/ifocus-systec-india-pvt-ltd/20223549",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Illumina",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Staff Business Analyst"
+      ],
+      "sample_apply_url": "https://in.indeed.com/viewjob?jk=85a8a5ca63df02d4",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Info Edge",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Data Analyst| Infoede| Bangalore|"
+      ],
+      "sample_apply_url": "https://www.shine.com/jobs/data-analyst-infoede-bangalore/info-edge/20169313",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "KPMG Global Services",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Data & Analytics Engineer - Consultant"
+      ],
+      "sample_apply_url": "https://www.nexthireconsulting.com/jobs/view/data-analytics-engineer-consultant-at-kpmg-global-services-pune-srjtd47qmo/",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Labcorp",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Intern Associate Data Analyst"
+      ],
+      "sample_apply_url": "https://in.jooble.org/jdp/-1397440559205426364",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Magna International",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Analyst, Data Interchange and Development"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/analyst-data-interchange-and-development-at-magna-international-4465622439",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Moody's",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Senior Financial Data Analyst | Bangalore, IN"
+      ],
+      "sample_apply_url": "https://www.efinancialcareers.com/jobs-India-Bangalore-Senior_Financial_Data_Analyst.id25073085",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Mphasis",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Senior Lead Data Analyst"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/senior-lead-data-analyst-at-mphasis-4495574679",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "PHONEPE LIMITED",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Business Analyst (1 to 3 Years) - Merchant"
+      ],
+      "sample_apply_url": "https://jobs.smartrecruiters.com/PHONEPELIMITED/1000000000008442-business-analyst-1-to-3-years-merchant",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Paytm",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Data Analyst  Finance"
+      ],
+      "sample_apply_url": "https://www.shine.com/jobs/data-analyst-finance/paytm/20193809",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "PwC Acceleration Center India",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "R&R_ Data Analyst- Banking Operations \u2013 Associate \u2013 Bangalore"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/r-r-data-analyst-banking-operations-%E2%80%93-associate-%E2%80%93-bangalore-at-pwc-acceleration-center-india-4495422123",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Rolls-Royce",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Intern - Data Analytics"
+      ],
+      "sample_apply_url": "https://in.linkedin.com/jobs/view/intern-data-analytics-at-rolls-royce-4499707143",
+      "sources": [
+        "jsearch"
+      ]
+    },
+    {
+      "name": "Skillspark The Finishing School",
+      "count": 1,
+      "share_pct": 2.9,
+      "remote_count": 0,
+      "disclosed_salary_count": 0,
+      "sample_titles": [
+        "Data Analytics Faculty"
+      ],
+      "sample_apply_url": "https://www.glassdoor.co.in/job-listing/jv?jl=1010353009022",
+      "sources": [
+        "jsearch"
+      ]
     }
   ],
+  "source_breakdown": {
+    "jsearch": 35
+  },
   "recency": {
-    "last_24h": 0,
-    "last_7d": 11,
-    "last_30d": 7,
-    "older_or_unknown": 0
+    "last_24h": 2,
+    "last_7d": 16,
+    "last_30d": 16,
+    "older_or_unknown": 1
   },
   "title_clusters": [
     {
-      "title": "Data Analyst Bangalore, IN",
-      "count": 1,
-      "avg_similarity": 0.289
+      "title": "Data Analyst & Automation Bangalore Bengaluru",
+      "count": 17,
+      "avg_similarity": 0.826,
+      "variants": [
+        "Data Analyst & Automation Bangalore Bengaluru",
+        "R&R_ Data Analyst Banking Operations Associate Bangalore",
+        "Senior Financial Data Analyst Bangalore, IN",
+        "Data Analyst Powerbi, Power Query",
+        "Data Analyst, SQL, Business Intelligence",
+        "Data Analyst Finance",
+        "Senior Lead Data Analyst",
+        "Data Analyst Infoede Bangalore",
+        "SQL Data Analyst",
+        "Lead Data Analyst Enterprise Data & Analytics",
+        "TPM Business Analyst 12 month contract fixed",
+        "Data Analytics Intern Excel, SQL & Power BI",
+        "Data Analytics Faculty",
+        "ALTEN Data Analyst Data Modeling &amp; Integration",
+        "Data Analyst Cx",
+        "Data & Analytics Engineer Consultant",
+        "Data Analyst Senior"
+      ]
     },
     {
       "title": "Analyst MDM Data Steward",
-      "count": 1,
-      "avg_similarity": 0.024
+      "count": 4,
+      "avg_similarity": 0.737,
+      "variants": [
+        "Analyst MDM Data Steward",
+        "Analyst, Data Interchange and Development",
+        "Technical Business Analyst Procurement",
+        "IT Analyst"
+      ]
     },
     {
-      "title": "Senior Financial Data Analyst Bangalore, IN",
-      "count": 1,
-      "avg_similarity": 0.184
+      "title": "Sr. Data Analyst Qliksense Job",
+      "count": 2,
+      "avg_similarity": 0.778,
+      "variants": [
+        "Sr. Data Analyst Qliksense Job",
+        "FedEx Data Analyst Lead I"
+      ]
     },
     {
-      "title": "Data Analyst Power BI, Python, SQL Internal Audit domain, Ba",
-      "count": 1,
-      "avg_similarity": 0.151
+      "title": "Business Analyst",
+      "count": 2,
+      "avg_similarity": 0.732,
+      "variants": [
+        "Business Analyst",
+        "Senior Business Analyst SAP PP Module"
+      ]
     },
     {
-      "title": "Lead Data Analyst Enterprise Data & Analytics",
-      "count": 1,
-      "avg_similarity": 0.049
+      "title": "Staff Business Analyst",
+      "count": 2,
+      "avg_similarity": 0.716,
+      "variants": [
+        "Staff Business Analyst",
+        "Business Analyst Enterprise Programs 4B"
+      ]
     },
     {
-      "title": "Senior Data Analyst SQL, Power BI",
+      "title": "AI Data Analyst",
       "count": 1,
-      "avg_similarity": 0.105
+      "avg_similarity": 0.763,
+      "variants": [
+        "AI Data Analyst"
+      ]
     }
   ],
-  "semantic_method": "tfidf-cosine",
+  "semantic_method": "gemini-embeddings",
   "knowledge_graph": {
     "nodes": [
       {
         "id": "role::center",
         "label": "Data Analyst (Bangalore)",
         "category": "role",
-        "weight": 18
+        "weight": 35
       },
       {
-        "id": "title::data analyst bangalore, in",
-        "label": "Data Analyst Bangalore, IN",
+        "id": "title::data analyst & automation bangalore bengaluru",
+        "label": "Data Analyst & Automation Bangalore Bengaluru",
         "category": "title",
-        "weight": 1
+        "weight": 17
       },
       {
         "id": "title::analyst mdm data steward",
         "label": "Analyst MDM Data Steward",
         "category": "title",
-        "weight": 1
+        "weight": 4
       },
       {
-        "id": "title::senior financial data analyst bangalore, in",
-        "label": "Senior Financial Data Analyst Bangalore, IN",
+        "id": "title::sr. data analyst qliksense job",
+        "label": "Sr. Data Analyst Qliksense Job",
         "category": "title",
-        "weight": 1
+        "weight": 2
       },
       {
-        "id": "title::data analyst power bi, python, sql internal audit domain, ba",
-        "label": "Data Analyst Power BI, Python, SQL Internal Audit domain, Ba",
+        "id": "title::business analyst",
+        "label": "Business Analyst",
         "category": "title",
-        "weight": 1
+        "weight": 2
       },
       {
         "id": "skill::data analysis",
         "label": "Data Analysis",
         "category": "skill",
-        "weight": 10
+        "weight": 13
       },
       {
         "id": "skill::python",
         "label": "Python",
         "category": "skill",
-        "weight": 7
+        "weight": 11
       },
       {
         "id": "skill::sql",
         "label": "SQL",
+        "category": "skill",
+        "weight": 11
+      },
+      {
+        "id": "skill::ai",
+        "label": "AI",
         "category": "skill",
         "weight": 7
       },
@@ -224,47 +722,41 @@
         "id": "skill::power bi",
         "label": "Power BI",
         "category": "skill",
-        "weight": 5
+        "weight": 7
       },
       {
-        "id": "skill::generative ai",
-        "label": "Generative AI",
+        "id": "skill::excel",
+        "label": "Excel",
         "category": "skill",
-        "weight": 4
+        "weight": 6
       },
       {
-        "id": "skill::machine learning",
-        "label": "Machine Learning",
-        "category": "skill",
-        "weight": 4
+        "id": "employer::symphoni hr",
+        "label": "Symphoni HR",
+        "category": "employer",
+        "weight": 1
+      },
+      {
+        "id": "employer::pwc acceleration center india",
+        "label": "PwC Acceleration Center India",
+        "category": "employer",
+        "weight": 1
       },
       {
         "id": "employer::moody's",
         "label": "Moody's",
         "category": "employer",
-        "weight": 2
+        "weight": 1
       },
       {
-        "id": "employer::s&p global",
-        "label": "S&P Global",
+        "id": "employer::ifocus systec (india) pvt. ltd.",
+        "label": "IFOCUS SYSTEC (INDIA) PVT. LTD.",
         "category": "employer",
         "weight": 1
       },
       {
-        "id": "employer::harman india",
-        "label": "HARMAN India",
-        "category": "employer",
-        "weight": 1
-      },
-      {
-        "id": "employer::talent leads consultants",
-        "label": "Talent Leads Consultants",
-        "category": "employer",
-        "weight": 1
-      },
-      {
-        "id": "employer::first citizens india",
-        "label": "First Citizens India",
+        "id": "employer::expleo group",
+        "label": "Expleo Group",
         "category": "employer",
         "weight": 1
       }
@@ -272,43 +764,49 @@
     "edges": [
       {
         "source": "role::center",
-        "target": "title::data analyst bangalore, in",
+        "target": "title::data analyst & automation bangalore bengaluru",
         "relation": "title_variant",
-        "weight": 1
+        "weight": 17
       },
       {
         "source": "role::center",
         "target": "title::analyst mdm data steward",
         "relation": "title_variant",
-        "weight": 1
+        "weight": 4
       },
       {
         "source": "role::center",
-        "target": "title::senior financial data analyst bangalore, in",
+        "target": "title::sr. data analyst qliksense job",
         "relation": "title_variant",
-        "weight": 1
+        "weight": 2
       },
       {
         "source": "role::center",
-        "target": "title::data analyst power bi, python, sql internal audit domain, ba",
+        "target": "title::business analyst",
         "relation": "title_variant",
-        "weight": 1
+        "weight": 2
       },
       {
         "source": "role::center",
         "target": "skill::data analysis",
         "relation": "requires_skill",
-        "weight": 10
+        "weight": 13
       },
       {
         "source": "role::center",
         "target": "skill::python",
         "relation": "requires_skill",
-        "weight": 7
+        "weight": 11
       },
       {
         "source": "role::center",
         "target": "skill::sql",
+        "relation": "requires_skill",
+        "weight": 11
+      },
+      {
+        "source": "role::center",
+        "target": "skill::ai",
         "relation": "requires_skill",
         "weight": 7
       },
@@ -316,59 +814,71 @@
         "source": "role::center",
         "target": "skill::power bi",
         "relation": "requires_skill",
-        "weight": 5
+        "weight": 7
       },
       {
         "source": "role::center",
-        "target": "skill::generative ai",
+        "target": "skill::excel",
         "relation": "requires_skill",
-        "weight": 4
+        "weight": 6
       },
       {
         "source": "role::center",
-        "target": "skill::machine learning",
-        "relation": "requires_skill",
-        "weight": 4
+        "target": "employer::symphoni hr",
+        "relation": "hired_by",
+        "weight": 1
+      },
+      {
+        "source": "role::center",
+        "target": "employer::pwc acceleration center india",
+        "relation": "hired_by",
+        "weight": 1
       },
       {
         "source": "role::center",
         "target": "employer::moody's",
         "relation": "hired_by",
-        "weight": 2
+        "weight": 1
       },
       {
         "source": "role::center",
-        "target": "employer::s&p global",
+        "target": "employer::ifocus systec (india) pvt. ltd.",
         "relation": "hired_by",
         "weight": 1
       },
       {
         "source": "role::center",
-        "target": "employer::harman india",
+        "target": "employer::expleo group",
         "relation": "hired_by",
         "weight": 1
       },
       {
-        "source": "role::center",
-        "target": "employer::talent leads consultants",
-        "relation": "hired_by",
+        "source": "employer::symphoni hr",
+        "target": "skill::ai",
+        "relation": "demands_skill",
         "weight": 1
       },
       {
-        "source": "role::center",
-        "target": "employer::first citizens india",
-        "relation": "hired_by",
+        "source": "employer::pwc acceleration center india",
+        "target": "skill::python",
+        "relation": "demands_skill",
         "weight": 1
       },
       {
-        "source": "employer::s&p global",
-        "target": "skill::generative ai",
+        "source": "employer::moody's",
+        "target": "skill::ai",
         "relation": "demands_skill",
         "weight": 1
       },
       {
         "source": "employer::moody's",
         "target": "skill::data analysis",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::moody's",
+        "target": "skill::excel",
         "relation": "demands_skill",
         "weight": 1
       },
@@ -391,19 +901,25 @@
         "weight": 1
       },
       {
-        "source": "employer::talent leads consultants",
+        "source": "employer::ifocus systec (india) pvt. ltd.",
         "target": "skill::power bi",
         "relation": "demands_skill",
         "weight": 1
       },
       {
-        "source": "employer::talent leads consultants",
+        "source": "employer::expleo group",
+        "target": "skill::power bi",
+        "relation": "demands_skill",
+        "weight": 1
+      },
+      {
+        "source": "employer::expleo group",
         "target": "skill::python",
         "relation": "demands_skill",
         "weight": 1
       },
       {
-        "source": "employer::talent leads consultants",
+        "source": "employer::expleo group",
         "target": "skill::sql",
         "relation": "demands_skill",
         "weight": 1
@@ -414,7 +930,7 @@
     {
       "title": "Market Salary Summary",
       "url": "",
-      "snippet": "Data analyst salaries in Bangalore in 2026 range from \u20b93\u201325 LPA by experience, according to the sources. Freshers in IT services like TCS, Infosys, Wipro, and Tech Mahindra can expect salaries between \u20b93\u20134.5 LPA, while mid-level professionals can earn \u20b96\u20139 LPA. Global Capability...",
+      "snippet": "In Bangalore, data analyst salaries range from \u20b93\u201325 LPA depending on experience and company type. Freshers in IT services like TCS, Infosys, Wipro, and Tech Mahindra can expect \u20b93\u20134.5 LPA, while freshers in product companies and startups such as Flipkart, Razorpay, Swiggy, and...",
       "source": "tavily-summary"
     },
     {
@@ -426,43 +942,551 @@
     {
       "title": "Data Analytics Career in Bangalore: Jobs, Salary & Skills 2026",
       "url": "https://wininlifeacademy.com/blog/data-analytics-career-in-bangalore",
-      "snippet": "Top Companies Hiring Data Analytics Professionals in Bangalore Key Takeaways - Data analytics leads to ten distinct roles in Bangalore, from Data Analyst to Analytics Consultant. - Salaries range from about 4 LPA at entry level to 18 LPA...",
+      "snippet": "Top 10 Data Analytics Career Paths 5. Marketing Analyst Bangalore\u2019s startup and SaaS density keeps demand high. 6. Financial Data Analyst A Financial Data Analyst analyzes revenue, expenses, investment performance, and market trends to...",
       "source": "tavily"
     },
     {
-      "title": "Top Hiring Companies for Data Analysts in Bangalore (2026) | Vtricks",
-      "url": "https://vtricks.in/blog/top-hiring-companies-for-data-analysts-in-bangalore-2025.html",
-      "snippet": "Top Hiring Companies for Data Analysts in Bangalore (2026) What Do These Jobs Pay? Pay depends on the company and your experience. Among the Bangalore postings we checked that listed a salary, entry-level roles started at around \u20b93\u20134 LPA...",
+      "title": "Data Analyst Salary in India 2026 | GROWAI",
+      "url": "https://growai.in/data-analyst-salary-in-india-2026-city-wise-breakdown",
+      "snippet": "Data Analyst Salary in India 2026: City-Wise Breakdown Data Analyst Salary in India 2026 \u2014 The Big Picture Why 2026 Salaries Are Higher Than 2023-24 Second, digital transformation projects \u2014 especially in BFSI, e-commerce, and healthcare \u2014...",
       "source": "tavily"
+    }
+  ],
+  "evidence_postings": [
+    {
+      "job_id": "Q0ZSQUxJMjNUd0VCRXNkQkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVVZ1YmxGU1RHSlJXVkZwT0daSVdTMDJhalZJZUZsQ01tbG1hVEJZU1VORFpsOW5PVTVpZW1JMGMzbFFiMHhEZEVKWE9GOXdjMncwU0ZacVQxRXRSMm96VlhWTExVRkNURzlqTlhoVWJHdDBRMTkxVW1SdFFtSkdXbmx0Y1V4MWFuaDJkRkpKVW14YVZXSnNWVEZCYlhOSlJHaG9ZMWx2ZGtwV1pHeFpSbnB2WTBjMlFXTVNGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkRlYxVldaVGs1WWw5R1FWaEZRM1JsYkZwdGNrYzFXRkZrWTFCUjo2NWU4ZTg5OQ",
+      "job_title": "Data Analyst & Automation- Bangalore (Bengaluru)",
+      "employer_name": "Symphoni HR",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://www.shine.com/jobs/data-analyst-automation-bangalore-bengaluru/symphoni-hr/20200199",
+      "posted_at": "2026-12-07T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI"
+      ]
+    },
+    {
+      "job_id": "VHdHSE1DWXdxbW5odUhGdkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZbXM0ZVZoWU9ESXlSekZUWWtWbUxWSjZSM0U0VGtKeFdHdGZOVU10UTFwdVJISjVRMEY0Wm5SME1XeDFjRFpqWDBKNE5GQk5kbWcxZEZFMFZITklVbkpoVGpnMlRsazRTRXhHWTJ4SlVuaEVibXB5YzB4MFdtNVpRbkEwV0RoaFZqWm9TVmRVTmxadGRXOWZRelJYU21oS1ZrSm5VM2xsWTNneVoxOW5jalJOYkZaTk5WWVNGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkSVpXVmZaV3RSYmt4d1drZG1OSFY1VVRGS01VNHlTbGc1V1dabjpiODU2NzJlOQ",
+      "job_title": "R&R_ Data Analyst- Banking Operations \u2013 Associate \u2013 Bangalore",
+      "employer_name": "PwC Acceleration Center India",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/r-r-data-analyst-banking-operations-%E2%80%93-associate-%E2%80%93-bangalore-at-pwc-acceleration-center-india-4495422123",
+      "posted_at": "2026-12-02T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "ETL",
+        "Python"
+      ]
+    },
+    {
+      "job_id": "Q2hUS0tBNjhBc0RDRDU4WkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVjlVV1c0MWRtVkhObEJTYW5vemJVa3dVSFp2TlcxeVVGOTVWSE5YYzBwbVYwVmpURmRwVGtWU1lYVlFiR05mYkdndE0wZFlkMk0zYkVKRFR5MXpaME5MZVVKRUxUTTVkRXR3WkVGaU1XMXNVVkJJZFRaRlZrZFphems1WlhWWVZ6QjRSRUpHTWxsRFJXVkZWelYxTFZsM1JsSTJTbGRRZWxCdFp6WXpTQzFwYzFaS2NGUVNGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkSWNUQlFlVXhNYkMxUlZuRkxMVmxtU2pjNWRIRnNkbVZhWXpsUjpjM2I4ODhlOQ",
+      "job_title": "Senior Financial Data Analyst | Bangalore, IN",
+      "employer_name": "Moody's",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://www.efinancialcareers.com/jobs-India-Bangalore-Senior_Financial_Data_Analyst.id25073085",
+      "posted_at": "2026-12-11T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "Data Analysis",
+        "Excel",
+        "Power BI",
+        "Python",
+        "SQL"
+      ]
+    },
+    {
+      "job_id": "LW1oNUlKTnNtOG5rR0pTX0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVkZPTFUxUFlqaEtSMUZpWW05WmEwb3diVEJIZFRSNlltSklPWFp1WkVabU9YSTFWVnBuTUdSWlFWVTNkMWMzVFUxQ1VrdHNTWGd4WWpkcFFpMUpURmRvVGxCdVJreHFNMUIyTlhjMWJYZHJUbE5ZTWxOdE5WTllUVUl6Vm5sbFZYQllSR0phVkZZM1RYTkJTQzA0VFVodVdIUlNjMng0ZVVGUmRVNUpaVkZIT0Vka1pWb1NGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkSFpETnBlVGQyU2pJdExWZDBOMGh0TmxwVFZFeHVXSHBMTWtwUjo1YzJiMmRjZA",
+      "job_title": "Data Analyst - Powerbi, Power Query",
+      "employer_name": "IFOCUS SYSTEC (INDIA) PVT. LTD.",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://www.shine.com/jobs/data-analyst-powerbi-power-query/ifocus-systec-india-pvt-ltd/20223549",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Power BI"
+      ]
+    },
+    {
+      "job_id": "V0hlS2NscmNmZE1xRkZYTUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVlJqUld3M1NXWklOblpxVEhnM1ZXNWxabU5aY0dOVmRXdEhTVzlKWXkxcWVsbFdkRlY2UVZwcGVYUkVOMmhDZDJKWGJXTmFlbEI2T1ROT1MyRjNkMnhHZG1GSFpFNVlSRFZhVDBkb2IwUXdNRVUyTkVndE5WQTBSR2xqTm5oaWN6UnRSRmgzY1dSWWMxRlJPSEZFWjNabWJFOU9UbVoyU21oaFYwZERhbXh1WVUwNWJXSVNGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkRlVXcEthSGRTZDNKMGRtUkJTVmhMTTBwdFNsSldhVFZPY2xSbjo4OGIxMDA0Ng",
+      "job_title": "Data Analyst, SQL, Business Intelligence",
+      "employer_name": "Expleo Group",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.jooble.org/rjdp/-2677207658501628251",
+      "posted_at": "2026-12-08T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Data Visualization",
+        "Pandas",
+        "Power BI",
+        "Python",
+        "SQL",
+        "Statistics",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "ZTFvVDV6cHlETTJTeHoyLUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVEZKUjBaRldVSktlbVpCVkRCbWNWRnNhbTFXYlhSU2VUQTBia0pKV0hwT1lpMVZha2gxTkd0RVUzVk9MVmx5V2t4d2VrbHFNbmhZZFdsNWRUZEdlWFZxUzJGS1ZHWkpNMDVMYzJGRVZFc3hMV05EY0ZBNFNFa3RkMlZyZW1WelNGZHBSSEJyZG5WNmNqQk1SVEJ1VWw5V1ZsQmlWWFF4YVRKV016azRUakpxTFc5TldXNFNGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkR1RFTm1abE56Umpkb2FGVnNSR1pqUXpoaGJIQldUa2RRVmkxbjpiNTE3MDlhOQ",
+      "job_title": "Analyst-MDM Data Steward",
+      "employer_name": "HARMAN India",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/analyst-mdm-data-steward-at-harman-india-4497427670",
+      "posted_at": "2026-12-08T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": []
+    },
+    {
+      "job_id": "ZDJvS2QyOWpZbFRVSDNpaEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXa3hMV1RGbE56TTVYMmhRWjBKTmJVNTJZbFZhTlZSeVlUTTRWMUpsWDJjeE1WaHZObEowUzNOYVpGRkhiV1prTnpCaFlpMHRUV2hJU0VwdGEwSm9YMU4wWW5oMmVGTjRWbGhJYlhkTlgwMXpabEpyU2xneUxWcFZMWGxEU0dkb2RWVTVVVkpsVWpoMVlXeFNkMUl4Y21OVlRISTJlbWxyU25aSlUxbzBiMWd6ZVdsUWRXVVNGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkSFQyWlViRlp6TFRKc1JUWnVTbUZ1WTNsR1F6ZExZMkpqVlhSMzo3N2Q1ZWMxZA",
+      "job_title": "Data Analyst  Finance",
+      "employer_name": "Paytm",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://www.shine.com/jobs/data-analyst-finance/paytm/20193809",
+      "posted_at": "2026-12-07T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Data Analysis",
+        "Excel",
+        "Power BI",
+        "Python",
+        "SQL",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "alNHNUxKRGtGVkdJM3dwU0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZbE16ZG5sUVdtaEhOVTQxUlVFeGFGQnVWa3RsWlhsVlN6SjRUbWxDYUdoR1UzcEJUakZXWm10UmFtRjRXWE41TFMxbGFXdDVhRk5XUkVVMmMwdG1RV2RUTWtwbFNrWkphMFJGWmtWYVRWZEVXbXh2T0ZGRlRXZElUbDlPYlU1UGNrRm9ObXBJVlRadVdWWXpUM05vUjI0emNXRnVjemxNYTBkVmJ5MUdUVFk1WkVaQk5ITVNGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkSE1sQlJkVW8wVDB0VlMyMXRYMm81Umt0NmNsRndXVVZwYldsUjoxODA5Y2ZlYQ",
+      "job_title": "Senior Lead Data Analyst",
+      "employer_name": "Mphasis",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/senior-lead-data-analyst-at-mphasis-4495574679",
+      "posted_at": "2026-11-27T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Agile"
+      ]
+    },
+    {
+      "job_id": "aVdFWkM3UFRjYmdyYV9tckFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbTVrWkROalJqY3RhbUl0TFZORWRGSjFlVFpxUzNRdFdVaHZaVUp3YldKcVQzZEpVVlJGVjIxRmJWZGZSRGxNZWxWbFRrYzNabk5STWxscldHcDBPRlJsV0RCSlFrRnhRVXgwWkVSYVVYUTVlbGRFTUdkTFMxaHViVVpqVkhCUFYyWjFhVGx3ZWkweldGWm9aV2w2YjIxZmFYbDViMEpKYmxaTVVYQnliSFZqV1RGcWRtb1NGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkSE1Ib3pOWFZNU1ZCeFJUbGhZbmx3TFZGSE9IcFJXV3RmVFhobjpjYjdjNjc5Mw",
+      "job_title": "Data Analyst| Infoede| Bangalore|",
+      "employer_name": "Info Edge",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://www.shine.com/jobs/data-analyst-infoede-bangalore/info-edge/20169313",
+      "posted_at": "2026-11-28T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "LLMs",
+        "Pandas",
+        "Python",
+        "SQL"
+      ]
+    },
+    {
+      "job_id": "Z19HRjFNcEI2aXJQM0NZckFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZa3Q1UkVoM1dsbzBSVzgwUWxoQ2NGTnlXVTlaU2sweE0yMVFTRzFZZGsxb2VXeEVOM2xMVFU5TVltOVZTM1JPTjFWRE5ta3hlRXBmTWxZdFlWQjJkMHRQY0ZoRE5EWTFZblpzT1hwUlFWbHRhVFpLU0dreFIyWmlibmxoWlZWNVRGZHJhRUZMVG5GSlVtTnVhV2x0WWtwYVZuWmxkWHBKY0VaV1VTMVNWMjF1ZVZscmVFTVNGMWRCZDJkaE4wZHNTblYyZGpCUVJWQTJTV0ZuY1ZGM0dpSkJTRTR3UlRkSGNuaHNVMDEyTUVreGJqZHNiMHBJTlZVMlkycHpTMGhuZGxsUjo2ZjljNjAwZg",
+      "job_title": "Sr. Data Analyst - Qliksense Job",
+      "employer_name": "Yash Technologies",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://careers.yash.com/job/Bangalore-Sr_-Data-Analyst-Qliksense-Job-KA/1370423866/",
+      "posted_at": "2026-11-15T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Agile",
+        "Azure",
+        "Qlik",
+        "Snowflake",
+        "dbt"
+      ]
+    },
+    {
+      "job_id": "aGhRLVFGNS1SeTV5LXhXREFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbFZRYTA1clh6aFJNMG95U2s5MVltRTNWVXRsVldGVE5rZDBVeloxZW01MFVEaHBRazEyZEdKR09FNHlVbXBCUkd0VVpXSmZabTl4UkVObWVrdHRSa0ZFU0VkdGREZDVTRVV3Y2tKTmJtRmhjVTFRT1dGVWQxQlZjbXROVldJME1GRkVSMHRCUjI1SlprUjFNMDFZZVdvNGJUVXdOR1V0TTI5TFIwWkdUekpwY0Y5dWFYTVNGMmxEVVdkaE9HcDZUWFIxY0hGMGMxQnhkRWMxYzBGWkdpSkJTRTR3UlRkSU56QXlhbW95ZVRkQk0wSXRRMlpRV2xwek1XcFpOVUZrT0hKMzpiOTE4OTFiOA",
+      "job_title": "Intern - Data Analytics",
+      "employer_name": "Rolls-Royce",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/intern-data-analytics-at-rolls-royce-4499707143",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Data Analysis",
+        "Machine Learning",
+        "Python"
+      ]
+    },
+    {
+      "job_id": "Q2xKTlplTDNHeE1GZS0zUUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbVZzZFRaYWFucGZNM2RCWkZsTVlVMW1hRVZyTTBsQ1RGUTFOM1p1TTBKeU0yOHpiak55VDNWU2FtbEVaVmhhZWpOYU5YbE1jbkEwVlRWTFNGSTBTelZRVVMxM1N6RlRSSEV5VGtaVk1FNDJjelo1U1U5NGJIZ3pRMjFNYWtwNWRGZFRkREJsYjJKelprZHlRbUZOYW1remFsSkRUWHBUY1RKa1ZrSmplbDg0ZUc5MVVFY1NGMmxEVVdkaE9HcDZUWFIxY0hGMGMxQnhkRWMxYzBGWkdpSkJTRTR3UlRkRlFuQlhkbVppTmxaUmIzbHNVa3c0UVVVMFpqSmhhSFE0UXpKUjo1OWFmMTg4Mw",
+      "job_title": "AI Data Analyst",
+      "employer_name": "Glean",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/ai-data-analyst-at-glean-4477990828?refId=2xsJeKHV17OK8yZhY24TIA%3D%3D&trackingId=mb7kI7Ym3lKHBBt3Bwhl8g%3D%3D",
+      "posted_at": "2026-11-27T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "Git",
+        "LLMs"
+      ]
+    },
+    {
+      "job_id": "VTZQN0lOcnVXUldsY0U0ekFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbWhxUnpNMFNWSlNORTEwZEhSNllUVmhaVmR2Wlc4NFZIVmliMUJUTURkU1lrMUpkM2xFY0dSVU5HZHdTR1prUjFSd05ucEJkMUY0UWxCeFZuQlVjR3hYZG10Q2FqVlJaVzFuU25CalZrNVpYekpaYzNFM1ZrUlZlVEE0VjJ0VFVtWk9SRUZtZGxoWmVERlNSSGRxY2xWak1IRnRUM1pTUkcxeExXc3hlVVJYWlY5dU0za1NGMmxEVVdkaE9HcDZUWFIxY0hGMGMxQnhkRWMxYzBGWkdpSkJTRTR3UlRkR1FTMVRXbXBrYjBkNk16WXRVbnBoY1RGc2RqSk1XVEpRV0ROMzphN2Y4NDMzZA",
+      "job_title": "Data Operations & Quality Analyst",
+      "employer_name": "Solventum",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/data-operations-quality-analyst-at-solventum-4488438599",
+      "posted_at": "2026-11-28T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "SQL",
+        "Snowflake"
+      ]
+    },
+    {
+      "job_id": "RWZad3A4VUhFcTNTVGRqd0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZamxVWnpaUVVWQm1aM00zU1dkYVdIbG9VSEp0ZG1ObmJUUndNMFJwVFVaM1JVSXpjbTEwWjBWMU9YSjRVVGR0T0hKVlJYUm5Za1JLT0d0UlZUSnlPVVExWW5WTGNFSjRkblU0YUhWcVVWaHBPWE55VUc1MWJHcERSVFU1Y1ZkNU56SnhValZLTVhWVFV6ZFhVRUl6WlZwVVZIUk1UV0pXYjJ4aVVXSnBRbWhSTlc0MVIyMFNGMmxEVVdkaE9HcDZUWFIxY0hGMGMxQnhkRWMxYzBGWkdpSkJTRTR3UlRkR2RXOXRVVnBSWWtwVlpEbGFRVmwzWXpsNE55MXhNa3AxUnkxQjpmZDM4YmE0YQ",
+      "job_title": "SQL Data Analyst",
+      "employer_name": "Sutherland Global Service Limited",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/sql-data-analyst-at-sutherland-global-service-limited-4485718309",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Azure",
+        "Databricks",
+        "SQL"
+      ]
+    },
+    {
+      "job_id": "OHc3dUQ0QVE1OTNkV29TQkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZbkF6TFVSQ1pqTkJWWE5WZVRZeVdXSlpkV1ptUTBjNGRVRnZaRnBVUjNrMVZsbDZObTFpWjBwb1FrZFBZa28wVTBzelZGSktlRmt6VkdWVFltSnRXRWxrVFZWeE4zWlFTV3cwU0RoUFpWRlJSVjkwVmpoMmNtRm1SVjgzU0VaS1FYVTBVM0o0U2xCc01UTjBlbFZ0YVhGb2Rra3dZV3QwVTB4WVlUVlNaMmhIWDBkVFEzRVNGMmxEVVdkaE9HcDZUWFIxY0hGMGMxQnhkRWMxYzBGWkdpSkJTRTR3UlRkRlNUVkRNVGhwWTA5MlJVRkNkVFpQTUUwMllVbHNMVWQzWkRsMzpmNDljMGNmZQ",
+      "job_title": "Intern Associate Data Analyst",
+      "employer_name": "Labcorp",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.jooble.org/jdp/-1397440559205426364",
+      "posted_at": "2026-12-09T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AWS",
+        "Agile",
+        "Azure",
+        "Data Analysis",
+        "ETL",
+        "Python",
+        "SQL",
+        "Scrum"
+      ]
+    },
+    {
+      "job_id": "NHpwOU9rT2VxRE9MTkxPSEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVXBLWlUwNE5HMHRURlppWm1sb1VsY3piMjVoVGsxM2QzWlVhRWxKZVVKeVJGcEVjbEUzU1RscVNtTk9Xa2xtZUdveVVHZGxRVmN4Vm5kWFYyeEphVmRaUjBWZk1WQkRZbDkyYTNaSGFVaHBUR2c0ZG1NMlZVVkZXRlpxU1VSeVRHWklTamRoVWt0T1pWTkZOVnBFWDFSV1QwZGxURWN0Y0ZFdFVubzVNSGxLYkhWZmNrd1NGMmxEVVdkaE9HcDZUWFIxY0hGMGMxQnhkRWMxYzBGWkdpSkJTRTR3UlRkSWQzaERWbHBuWkY5bWNYWjRaV3cyUlhCa05XRTVTSGhFVW01UjpmYTIyNmFkZg",
+      "job_title": "Lead Data Analyst \u2013 Enterprise Data & Analytics",
+      "employer_name": "First Citizens India",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/lead-data-analyst-%E2%80%93-enterprise-data-analytics-at-first-citizens-india-4497603461",
+      "posted_at": "2026-12-02T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": []
+    },
+    {
+      "job_id": "V2Qtd2ZBM000T1FFT21Rc0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVWRSUkRaMU0wRXRjbTFEY0UxMlNGTnJNRWhJVlRaek5UWkZPSE5EY1RSaE9XdExSelpLVEY5alMxZFBOV3hCTkdsRGRWVXhhVXN4WDNabk9HUklVa3cwWjJscWVXbG5TVlpUVW5aVVJrVTNhR0UzTW1jek5VOXNZMEY1UlZkV2JrTjNPVXgxVWxwNU0wMVdWM0pzTFhrNFdYQnhTMTlaZG1sSVpYRlhTa293ZW5NMVR6TVNGMmxEVVdkaE9HcDZUWFIxY0hGMGMxQnhkRWMxYzBGWkdpSkJTRTR3UlRkSWRWWnVOWFJIVW1KVWRGcHNVM2RDV2pZM1Ywb3plRkJQTkROUjpjMmNkYTAyNQ",
+      "job_title": "FedEx - Data Analyst Lead I",
+      "employer_name": "FedEx",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://www.hirist.com/j/fedex-data-analyst-lead-i-1686274?ref=kp_prm&jobPos=12",
+      "posted_at": "2026-11-25T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Data Analysis",
+        "Data Visualization",
+        "NumPy",
+        "Pandas",
+        "Python",
+        "SQL",
+        "Scikit-learn",
+        "Statistics"
+      ]
+    },
+    {
+      "job_id": "dzFJMFEzQnVvODJZUDM2OUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXWFJuUzNOSmFucEJRMjR3U2pSSFNFMXRORGhGZEVVM2MwdG5lVUZ5Y0drdGNERkhVMGcyTW5SVU5FMU1TRk5oYUhCa2RGSlBWV0ZPZUVkSGFIRnZlREpQWTBrelkzcExja0pIU214NlMzWXhibXRGU0c0eFluSlhTMFZZTVV4NVQwazBZWEEyTTB3emFETnBjWFpGYjNCSWRrYzJTemxHVjFaSVFsOW9jbU56ZG1OdWJHMFNGMmxEVVdkaE9HcDZUWFIxY0hGMGMxQnhkRWMxYzBGWkdpSkJTRTR3UlRkSWFHTkJRWEZZVEhsYVZrVlJTMUV4YjJNM09IcFpObE56VVZoQjoxNWNmOTgyOQ",
+      "job_title": "Junior DOC Analyst APR",
+      "employer_name": "Coface",
+      "location": "",
+      "apply_url": "https://in.talent.com/view?id=649720032066606779",
+      "posted_at": "2026-12-08T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Excel"
+      ]
+    },
+    {
+      "job_id": "NjY0R1poZWZ2dlhBMVE0cEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbXhNYW1ZNE1ra3piMkpXZW1SeFNTMUlZM1JCVUdod05sRkNSMjlTYzJKdWVqUlJaalUxZG14RlZFODNOV2w1Tm1vNE1VbGZUM2QyYjIxTFkyVlFTVll0VFhaWk4weG5UVlo1WkdWTlFWYzVNVVpOTkRKTFFVcDFObTVUVVhnM04wUk9VbEJVZGtvdFp6TXlObXgwTjIxV1EzVk5VMnhNZFVVdGRFUjVhRlJNVTIxaFNFVVNGMmxEVVdkaE9HcDZUWFIxY0hGMGMxQnhkRWMxYzBGWkdpSkJTRTR3UlRkRlZUZFZNRFJpU0ZSelQxWXRhVmhqU0U5b2NEZFVSM0l3TWtsMzo4ZDdlNmIwZQ",
+      "job_title": "Analyst, Data Interchange and Development",
+      "employer_name": "Magna International",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/analyst-data-interchange-and-development-at-magna-international-4465622439",
+      "posted_at": "2026-12-03T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": []
+    },
+    {
+      "job_id": "S0JUalUwY2JKOTRyR19idkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZbkF4ZHkxaVEzYzVXVTR0ZFhabWQyeGFSM2hoY0VabGRGbEJNRmhrVEZsbFNETndVVFIxUTBFdFRVNU1lbUpCTlZkSE4wSm9UbEZFVjFGaFdFODRNMnBWVTJ4amMyUnNSa0Y0ZFZKR1dtVkNPVVF0ZVRWQ1RucE9OVU5rWVZsclVuTmZhRlptYWtOV2MzQkpkRWROYkhBMVRWTktWVzFIWmtweU9IZGlTMnROTVMxcGRYY1NGM1pEVldkaE5HWnZSVzk2VEhBNE5GQnFZVkJRZVZFMEdpSkJTRTR3UlRkRmEzSk5VRWgyWWxVd1ZXSjRWVmhyYUROV2RVOXNOMkZFZGpSQjoxNGI1ODVkYg",
+      "job_title": "Staff Business Analyst",
+      "employer_name": "Illumina",
+      "location": "Karnataka, IN",
+      "apply_url": "https://in.indeed.com/viewjob?jk=85a8a5ca63df02d4",
+      "posted_at": "2026-12-14T12:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": []
+    },
+    {
+      "job_id": "LU1VOGp5TTgwcGtZRHh2a0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVlpuVFRGTVYwcGZNWGxzYnpaallqSlRhakF0T0ZCcWR6SmZSSGhuWW5GRmJEUkRNM2M1VlZablZtWm5ha3B2WlUxd1RIRnlhM0ZmVTFGcVV6TnhRWGMxT1ZKWlNpMTFlR1ZhTWs1TWFGVXpWREZOVHpoR1VXSlpRVWMzY3pCb1JWVnJRMmsxVlVWWmFVVlRNamhOYWxkc1dXUTNWRmxSU1daSlkxSXpkQzE0ZEZCNE1Fa1NGM1pEVldkaE5HWnZSVzk2VEhBNE5GQnFZVkJRZVZFMEdpSkJTRTR3UlRkRk9XOHdabk14V0RKdlVHbGZRalJ5WkhOR1RHUTJNMFZFTTJkbjowNGQxOGIwOQ",
+      "job_title": "Technical Business Analyst - Procurement",
+      "employer_name": "Electrolux Group",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/technical-business-analyst-procurement-at-electrolux-group-4499135797",
+      "posted_at": "2026-12-11T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Azure"
+      ]
+    },
+    {
+      "job_id": "anZsVjFpZUY0OEJ6RHJ1YkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZako1VEdoSU5tRkpjbUpHT0hjeGJYZG1YMGswZEdSMVFsVmFkRTVGYm1WVk5WcGtlVUZJVWxGWlJGcHhTVVpCWmsxWlltUkljbFZGVFRaeWRrWmZTRXBETkRKTFRWSkpaMjlNYjI1WFNVUTJNM0JuTWpkdmNIWkpNMGhtU1dwZk9VMUdTWG90YlU4MmRuQjBYemhMZVdWRGFIZHhTMGMwTW5saWVsOTJkRVp5VDFodmQxWVNGM1pEVldkaE5HWnZSVzk2VEhBNE5GQnFZVkJRZVZFMEdpSkJTRTR3UlRkSE9WUllNV2t5U1ZCNmNGRk1VMmxsT1hNd1YyY3dSMHR3Wm10MzoyMGE4M2ZmZg",
+      "job_title": "TPM Business Analyst - 12 month contract (fixed)",
+      "employer_name": "Huxley",
+      "location": "",
+      "apply_url": "https://in.linkedin.com/jobs/view/tpm-business-analyst-12-month-contract-fixed-at-huxley-4499878486",
+      "posted_at": "2026-12-08T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": []
+    },
+    {
+      "job_id": "T3VfdHJMMTJUam9ibzlYREFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVGh4UlRCS05YVTBTV1F5UlV3d1pVWjNXbkJpZGxSU1owazNhRkkzWlhwdk1WVXhVR1I2ZDFKUFRrOVpjMjlOTFMwNWFrOHhaVE0yUlZwSlMxZFNVRFpRZWtJM09HRldaWFJpZEdKak9ITnRSRmh1V2pnMWRGOTVTRW90ZUcwNWJsOUVhRjl6VkdsWlIzaHFNazQyVUVJMGNGb3hZMHBhUlZWc1dWcHFaa3hhVjFGSk9HVVNGM1pEVldkaE5HWnZSVzk2VEhBNE5GQnFZVkJRZVZFMEdpSkJTRTR3UlRkSWJscG9TbWRsWlhsMk4xQk1lakJWVUVkSU1YTmFNQzFpWTIxQjo3YzEyMTQyNg",
+      "job_title": "Business Analyst (1 to 3 Years) - Merchant",
+      "employer_name": "PHONEPE LIMITED",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://jobs.smartrecruiters.com/PHONEPELIMITED/1000000000008442-business-analyst-1-to-3-years-merchant",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": []
+    },
+    {
+      "job_id": "a3NCRXFfY2dZcVlkWGo3VEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVFpMVUY5bU5VVlhaMUp1WlRGUVUzZFRURWQ2TmtWRlNVTnRlWGd3YUZaWU1tazJlRmRHWkY4dFUwdzJUblIyV2pFeGFDMW9lakYzVjI0MmVGZDNUMWxCVkY5TE5teFlZM016Y0ZGSGJVOUdiV3h2V2poR05UUmtUMGxsUXpadVlsTjFhR1JyTFhWRVRHWklNR3BXWm14MGQwMUVZbXN5YkdSNVFVSklXbk53ZVRCVWFqY1NGM1pEVldkaE5HWnZSVzk2VEhBNE5GQnFZVkJRZVZFMEdpSkJTRTR3UlRkRlJreHRlV0ZGYlhwWE1rMDVabmxRUVRCeFFsbHRhVlpXTFdGUjpmNjk0MzU0NA",
+      "job_title": "Business Analyst",
+      "employer_name": "Cognizant",
+      "location": "Bagaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/business-analyst-at-cognizant-4489277182",
+      "posted_at": "2026-12-03T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": []
+    },
+    {
+      "job_id": "dW9pdkUza0JNZ0d5WW5vVEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZak5RTkVSQmREUlFWVUZtY1RGNE5FeDNSVXRDZHpBemJrUktObmQ1UlVkTlZFbDVOVEU0Y2t4Q0xVTlVjMmxEY2pGblMzcEJPRlV0UlU1VFEycFBNV3BtUjI1eVJVbDBjakpQY0ROcFNqaE1ablJ5UlZwQ2IyTjRNMjlRU25FNFdFbE9kMVp2Y2xSd1dXNVNZVVZvVFRRM1gzUkliVkJtVTNSRVdVOVdOa1pSUW14elJpMFNGM1pEVldkaE5HWnZSVzk2VEhBNE5GQnFZVkJRZVZFMEdpSkJTRTR3UlRkSVlrOXNiblZ6TXpBM1dtZDZhMjlMUkhCclRFTldNVXhqWDFOQjpkMTA0NmM1Mg",
+      "job_title": "Senior Business Analyst \u2013 SAP PP Module",
+      "employer_name": "Tata Electronics",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/senior-business-analyst-%E2%80%93-sap-pp-module-at-tata-electronics-4496451098",
+      "posted_at": "2026-12-07T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": []
+    },
+    {
+      "job_id": "Rmx4MjJyQkw4SmwyR3E5bkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVUZGWjFwWWJHeDVNM2xPUWtkV1NuQlZNMDlwVURWaFQydHNVVTVVV2pZdFZ6bG1RMWR5VTNVeWRIbDBkVFp6YkZJME5ESkRUbkJCWTJwTmNsbEZWME01ZWtscFluQlllVTgxVDFBMmIyeEpWVzlZYkZwWFNWSllkRlZpTFdWT1FUbEVjRVZLTkZoWE5XaGlaR0ZEVW1GTGNEVTRUbmRYWVdKeFJqRjZVMVF4TVhObU9UZ1NGM1pEVldkaE5HWnZSVzk2VEhBNE5GQnFZVkJRZVZFMEdpSkJTRTR3UlRkSGNVbEJaRTl0YUVwb1pEZFpXRFJqTmt4MFpEazVXRkpWY3pSMzoyYzk1OWNjYQ",
+      "job_title": "Business Analyst - Enterprise Programs 4B",
+      "employer_name": "Genpact India Pvt. Ltd.",
+      "location": "Bengaluru, Karnataka, IN",
+      "apply_url": "https://www.simplyhired.co.in/job/JdnXNjRLZUhWyl1kqX7MwXWHeBYRNQK5XJaeASaz-3nQmNXEcY6I6Q",
+      "posted_at": "2026-11-17T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "Data Analysis"
+      ]
+    },
+    {
+      "job_id": "VWNKaFZyQTA5aGw1VVlHLUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbXRaYjNsaVIyOXdWa3RpUjBod2RUZEtjR2N3V0ZwdlFqUlhhMkpyTFRRM1dFNVVaRTVxVlhWTlRXWTNVakp3YjNkdFprTnRjVGRDWDNOSlNVOW1YMlpJUjFwT2RuTndRemRvZEV0RmVqQXRkSFF4T1dKaGFWcDZSV290Tm1OdGEyTndMV04zVUVGSFZVbFhiRmN0U3psUFdFNUNTMVZ3ZFRsUWVGSlhTMWhuZEhCblYwOFNGMlJSZDJkaExUTldURWxYYTNGMGMxQTNMVWROTWtGakdpSkJTRTR3UlRkRlJrVlpWSFpVY0U5eFIyeHlhMXAwY1VsRWREQnhibU5CWm1sQjoxNzA2ODg3Yg",
+      "job_title": "Data Analytics Intern \u2013 Excel, SQL & Power BI",
+      "employer_name": "College KakshA",
+      "location": "IN",
+      "apply_url": "https://www.fundocareer.com/joblist/177899",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Data Analysis",
+        "Data Visualization",
+        "Excel",
+        "Power BI",
+        "SQL"
+      ]
+    },
+    {
+      "job_id": "NDlnYUVCc2RFdHcyNGh1MkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVlV0UTNJMmQyRlRhbk0zZFZSQlRqRlhUVFUwZEU4dE4ybzNja2MxUkRodmJEaExabmR1YUdsQ05IZDRUVmQyTjI1SlJHOVNVVmd6U0VKMlNsaFpNMU5OWjIxbFFXWTBUVzV4Ym5GNldsTjVkMDFZTW5KTVNUazNXWE5CZEZSSlZGRkdkSGR0VEd3MFJIWkVXSFpCWVd3d1ZEUkRja2wxTUVrMmQxbExXSFp3YTFSUGJuSVNGMlJSZDJkaExUTldURWxYYTNGMGMxQTNMVWROTWtGakdpSkJTRTR3UlRkSFZqUmlORGgxWTIwNVZWVXpPWFZwYnpNNVFXOUlWR0ZtVTE5bjo5NWM3YzZjZg",
+      "job_title": "Sustainability Data and Tracking-1",
+      "employer_name": "Haleon",
+      "location": "IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/sustainability-data-and-tracking-1-at-haleon-4500957642",
+      "posted_at": "2026-12-14T06:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Agile",
+        "Data Analysis",
+        "Excel",
+        "Power BI"
+      ]
+    },
+    {
+      "job_id": "UGppRWtBS2FzTkdqdDRFZkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVlZRVFhOaVIxTjFZMlJTUmtSSVlrcEthRlpNU0ZobWMxRkpUelZ0U1VKdU5sRTNaSGxmWDJOeVYwODFNV2hsVVd3eFIzTnJORXgxYkdkWU5IaHdVVkJPV1dwR1RtVnllRTVZZWxGVGEyeHdiRTVoWHpWZllXOVBNMDUzYnpSRmVEQmFjRkE0ZERoQmJIcG1VWFJFVDBVNVgwTkZTR3RzUlMxR2IwOVlTWE53V2kxVVlsWVNGMlJSZDJkaExUTldURWxYYTNGMGMxQTNMVWROTWtGakdpSkJTRTR3UlRkR0xVMTVhVGc0Tkd4M2FqTXRTalZPWlc5a01YUmZiekpDTmpOMzpkYTZmNmViNA",
+      "job_title": "Data Analytics Faculty",
+      "employer_name": "Skillspark The Finishing School",
+      "location": "IN",
+      "apply_url": "https://www.glassdoor.co.in/job-listing/jv?jl=1010353009022",
+      "posted_at": "2026-12-12T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Data Analysis",
+        "Excel",
+        "Power BI",
+        "Python",
+        "SQL",
+        "Tableau"
+      ]
+    },
+    {
+      "job_id": "dVdrNzlEX3dxTEtFVHJwTUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZVWx6Y1hOWVJrbFRObTVzZWtFMFRDMU1Za0pOTW1Wb1VuQkphbU42ZVhWclIwVTVOM1pDUzBOc2VHcFpZMWgyVEcxUVgzTnFkVGRuZEdoaVlUUmFla05DWW1Oa1NIRklZalppU0dSSlJXZFRRVzExUTFRMVpuTkRTMFk0VWtaQ1pYVjVSR1I0Y0dsbGNtdDRNUzFUZFU1cWRsWXhTbk5mV1U5TFlYcFhjMDl0VDFGM1Rqa1NGMlJSZDJkaExUTldURWxYYTNGMGMxQTNMVWROTWtGakdpSkJTRTR3UlRkSFN6QnZUV2cxV1ZBelVXSXRjMk5RU1ZveVQxTnJUa2MzUlZKQjo3MjY3NTA2MA",
+      "job_title": "ALTEN - Data Analyst - Data Modeling &amp; Integration",
+      "employer_name": "ALTEN India",
+      "location": "Chennai, Tamil Nadu, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/alten-data-analyst-data-modeling-amp-integration-at-alten-india-4497358642",
+      "posted_at": "2026-12-03T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Cloud Technologies",
+        "Data Architecture",
+        "Data Modeling",
+        "Database Design",
+        "GCP",
+        "Git",
+        "REST APIs",
+        "RESTful APIs"
+      ]
+    },
+    {
+      "job_id": "M0FCTDFORHhZV3kyakRuY0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVzlDV0hsdU1uRmFPV2hvWjBZd1FWWk9WMUZ2TW0xSVRtSnhYMkZ3TFhRNFlsUmthemd5WmtWSGRrVkNOR3hLZUZCV00xQkdNbFJCYmtrd1VGaHdhRkJWT1c1bWNWQk9NbFZ5TWs1Wk5UWndha1J6UjFWWlZIZEdlRFZmZEhGb01EUmhkVkUxWjBsd04xVkhiMHhqWlVvM2RIWTFaSGhrTnpScGExSmpYelp5YlV3MVlsOFNGMlJSZDJkaExUTldURWxYYTNGMGMxQTNMVWROTWtGakdpSkJTRTR3UlRkR01HdERSa3BCVWxSblRVUnpSMGRrY0RkbVFYTnlNMFpSTFhCbjphY2JjYTJhYQ",
+      "job_title": "Data Analyst - Cx",
+      "employer_name": "IDFC FIRST Bank",
+      "location": "Mumbai, Maharashtra, IN",
+      "apply_url": "https://careers.idfcfirst.bank.in/in/en/job/P-226390/Data-Analyst-Cx",
+      "posted_at": null,
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Data Analysis",
+        "Statistics"
+      ]
+    },
+    {
+      "job_id": "Z2g1YXZTWkxNZTZCRGlZQUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXblpRWldwVU1IRlRUMnMxUjB4Vk9Fa3hVWEo1VTBsSFIwb3pjMDlOWmpCWmJUSjFiVlpSWjFkSlVreHRlREJxYW5NdFZWZEtlRVo1UkdzdFYwTmlNMlJ5ZFZKR1ZrZHFPRjloV2t0a1FVNXlRMkV4ZG5aQlpXTjBOR0Z2TFdaTVkwVkJXVFZDWkhST05HSndXbnAwVVdGWFZFMXRaMjVKZFdwRFptSlZSbG8yVUVGSGExTVNGMlJSZDJkaExUTldURWxYYTNGMGMxQTNMVWROTWtGakdpSkJTRTR3UlRkR2N5MWxhVFpmTlVOc1lsaExSMGRDTTFneGJrcGFWMjV2YW5SMzplMzY1OTI0Yg",
+      "job_title": "Senior Applied Scientist, AB Data Analytics and Insights",
+      "employer_name": "Amazon Science",
+      "location": "Hyderabad, Telangana, IN",
+      "apply_url": "https://in.linkedin.com/jobs/view/senior-applied-scientist-ab-data-analytics-and-insights-at-amazon-science-4498790385",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "Data Analysis",
+        "Data Insights",
+        "Machine Learning"
+      ]
+    },
+    {
+      "job_id": "MzJmUTE1TVpHSU9QaXpRM0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZV1JmZEhob1FVUXpWMVZWWmpKeU0wYzJXVVl4U1dVemJsSkhObXgxUTB4MVdGOXZWa05sYlU1YVdFcFBhVmxtZUdkSmJWVkxjVlV3U1VNeVdGaG5WM2xxV0dkblFsTlVWeTFNUzFRdE5WWTFWbEJCTm0xSVYxcHRiVGgyUzBwek1rbGFhV1ptU25Kb1ZWRlNURlF6VkhoWGMzUndiSGxpUVhsV1kyMU9XRlJaYUdjeFpEa1NGMlJSZDJkaExUTldURWxYYTNGMGMxQTNMVWROTWtGakdpSkJTRTR3UlRkSWRFdEJVMDh4ZW1wUFdubHpRVEJNVEdsb09GaHhVVUpqUmxObjpmYzJmNWQzYQ",
+      "job_title": "Data & Analytics Engineer - Consultant",
+      "employer_name": "KPMG Global Services",
+      "location": "Pune, Maharashtra, IN",
+      "apply_url": "https://www.nexthireconsulting.com/jobs/view/data-analytics-engineer-consultant-at-kpmg-global-services-pune-srjtd47qmo/",
+      "posted_at": "2026-12-07T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Apache Spark",
+        "Data Engineering",
+        "Data Pipelines",
+        "Data Warehousing",
+        "Databricks",
+        "Delta Tables",
+        "Lakehouse",
+        "Python"
+      ]
+    },
+    {
+      "job_id": "alRXS1F6Mi04bHZDSUF5NEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbkF5TFhCUGVWazViR3hFU25SU1kxUlBUV1ZXVTI5YWIzZ3lSRjgwWmpNdGVHdFpiMDFQUmt3NVRFWlBTVVZsYmtzM2RGWnhXa05YYlZsUVYxODFSMk0wUW1kelpYQmtPV3hPVmpoaFJURnBWbmxZVUdkMlpsTlJUamhIUzNnME4wSTJjalF6Y1ZKa1lUSkZVVFZyYWw5R05IUnNhMmgyT0RkekxVVk1hbVpxV0VWRFZGWVNGMlJSZDJkaExUTldURWxYYTNGMGMxQTNMVWROTWtGakdpSkJTRTR3UlRkRmJFVkRVbTlZZG5KNlNFMVplRFphTkRWcExUWjJVSGhpZGpKbjpjNzVhMTU0Ng",
+      "job_title": "IT Analyst",
+      "employer_name": "Advanced Micro Devices, Inc",
+      "location": "Hyderabad, Telangana, IN",
+      "apply_url": "https://careers.amd.com/careers-home/jobs/102066?lang=en-us",
+      "posted_at": "2026-12-10T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "AI",
+        "AWS",
+        "Apache Spark",
+        "Azure",
+        "Data Analysis",
+        "Kubernetes",
+        "Python",
+        "Snowflake"
+      ]
+    },
+    {
+      "job_id": "Y2k2eDBrbEtxRFZyUDBrZkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVGwwT1haUVdVSnlRMjEzZEd4NE5VODFVbmt4T1ZCNGFrbExhMmQyZDJkdFEyTkJRbU5yV0VwUVdHdFVZekpIVVROQ2RVZFNVbEJRUkhGd2IyRmhObXh5ZVd4dll6WmFia3c0VUdwRE1uSk5hWFpGWmtKNmFsSkZiWFZGWlZwRFYwVXphV2huT1RSNmRGQmxWVVZIYlhWU2RUZDBTRnBNTkdwamJYSm5PSGxyWDBoSWJIRVNGMlJSZDJkaExUTldURWxYYTNGMGMxQTNMVWROTWtGakdpSkJTRTR3UlRkSGMwZExVUzFMVWtOSlQxTjRVVFZGYURFd1NXMHpSWFI2ZVRkQjpjMjEwMzhkZg",
+      "job_title": "Data Analyst - Senior",
+      "employer_name": "Federal Express Corporation AMEA",
+      "location": "",
+      "apply_url": "https://careers.fedex.com/data-analyst-senior/job/BB3E4E281870802B9B988FDC6C67AF72",
+      "posted_at": "2026-12-13T00:00:00.000Z",
+      "annual_salary_midpoint": null,
+      "skills": [
+        "Data Analysis",
+        "Data Modeling",
+        "Data Visualization",
+        "Forecasting",
+        "Statistics"
+      ]
     }
   ],
   "recommendations": {
     "suggested_title": "Data Analyst",
-    "salary_band": "Undisclosed (0 of 18 postings disclosed pay)",
+    "salary_band": "Undisclosed (0 of 35 postings disclosed pay)",
     "top_skills": [
       "Data Analysis",
       "Python",
       "SQL",
+      "AI",
       "Power BI",
-      "Generative AI",
-      "Machine Learning"
+      "Excel",
+      "Azure"
     ]
   },
   "hiring_outlook": {
     "status": "Competitive",
-    "reason": "The market features specialized technical requirements like Python and SQL across multiple active employers with zero compensation transparency."
+    "reason": "Observed posting demand shows active recruitment from 35 listings across multiple multinational corporations and financial institutions in Bangalore (demand-side proxy; candidate supply not directly observed)."
   },
   "run_notes": {
     "questions_and_answers": [],
-    "postings_fetched": 20,
-    "postings_analysed": 18,
-    "search_retries": 0,
+    "postings_fetched": 40,
+    "postings_analysed": 35,
+    "search_retries": 1,
     "assumptions": [
-      "Included external web benchmarks via tavily (tagged Low directional confidence; not counted as job postings).",
-      "Batch 0 fell back to deterministic skill extraction due to LLM error: Structured output failed for BatchAnalysisResult: Server disconnected without sending a response.",
+      "Included external web benchmarks via tavily (tagged Low directional confidence; snippets only, not counted as job postings).",
+      "Broadened search (retry 1/2) because initial results were below threshold.",
+      "Batch 0 fell back to deterministic skill extraction due to LLM error: Structured output failed for BatchAnalysisResult: 504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
       "Confidence thresholds: High (>=35% & >=5 postings, min n=10); Medium (>=15% & >=3 postings, min n=5); Low otherwise.",
       "No postings disclosed salary; pay statistics omitted."
     ],
-    "errors_encountered": []
+    "errors_encountered": [],
+    "cost_metrics": {
+      "llm_calls": 8,
+      "input_tokens": 15996,
+      "output_tokens": 4210,
+      "total_tokens": 20206,
+      "estimated_cost_usd": 0.00233,
+      "external_api_calls": {
+        "embeddings": 1
+      },
+      "cache_hits": 5,
+      "token_tracking_mode": "mixed"
+    }
   }
 }
