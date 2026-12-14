@@ -1,4 +1,6 @@
-# Talent Market Scout Agent — Phase 1 Implementation Plan
+# Talent Market Scout Agent — Phase 1 Implementation Plan (Historical Design Notes)
+
+> **Note:** This document preserves the initial Phase 1 design plan. For the current implemented architecture, model defaults, API endpoints, and setup instructions, see [README.md](README.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Goal Description
 Build a complete, end-to-end **Talent Market Scout Agent** in `d:/project/joveo` using **LangGraph**, **LangChain**, **Gemini (`gemini-3.5-flash-lite` primary + `gemini-3.8-flash` fallback + `gemini-embedding-001`)**, and the **OpenWebNinja JSearch API** (`https://api.openwebninja.com/jsearch/search`), supplemented by Adzuna and Tavily/Exa web benchmarks.
