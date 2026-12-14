@@ -17,7 +17,9 @@ from tenacity import (
     wait_exponential,
 )
 
+from app.cache import get_jobs_cache
 from app.config import ConfigurationError, get_settings
+from app.telemetry import record_api_call
 from app.tracing import emit_trace
 
 logger = logging.getLogger(__name__)
@@ -25,6 +27,38 @@ logger = logging.getLogger(__name__)
 
 class RetryableAPIError(RuntimeError):
     """Raised on transient HTTP status codes (429 / 5xx) so tenacity can retry."""
+
+
+_SENSITIVE_PARAM_RE = re.compile(
+    r"([?&](?:app_id|app_key|api_key|apikey|key|token)=)([^&\s'\"]+)",
+    re.IGNORECASE,
+)
+
+
+def redact_secrets(text: str, *extra_secrets: str) -> str:
+    """Redact API keys, Adzuna credentials, and sensitive URL query parameters from error text."""
+    cleaned = str(text or "")
+    cleaned = _SENSITIVE_PARAM_RE.sub(r"\1***", cleaned)
+    try:
+        settings = get_settings(require_keys=False)
+        candidates = [
+            settings.google_api_key,
+            settings.google_api_key_fallback,
+            settings.openwebninja_api_key,
+            settings.adzuna_app_id,
+            settings.adzuna_app_key,
+            settings.tavily_api_key,
+            settings.exa_api_key,
+            *extra_secrets,
+        ]
+    except Exception:
+        candidates = list(extra_secrets)
+
+    for secret in candidates:
+        s = (secret or "").strip()
+        if s and len(s) >= 4:
+            cleaned = cleaned.replace(s, "***")
+    return cleaned
 
 
 def _compact_posting(raw: dict[str, Any]) -> dict[str, Any]:
@@ -45,6 +79,7 @@ def _compact_posting(raw: dict[str, Any]) -> dict[str, Any]:
         "job_salary_currency": raw.get("job_salary_currency"),
         "job_salary_period": raw.get("job_salary_period"),
         "job_required_skills": raw.get("job_required_skills") or [],
+        "source_provider": str(raw.get("source_provider") or "jsearch"),
         # Cap at 2500 chars for deterministic Python skill extraction; LLM sees 400 chars
         "job_description": description[:2500],
     }
@@ -64,7 +99,7 @@ def _execute_jsearch_request(
             "retry",
             f"Retrying JSearch API (attempt {retry_state.attempt_number}/3)",
             node="fetch_postings",
-            detail=str(exc)[:140] if exc else "transient error",
+            detail=redact_secrets(str(exc))[:140] if exc else "transient error",
         )
 
     @retry(
@@ -139,7 +174,7 @@ def search_jobs_jsearch(
             "error": "OPENWEBNINJA_API_KEY is not configured; falling back to secondary providers.",
         }
 
-    effective_num_pages = max(1, min(num_pages or settings.jsearch_num_pages, settings.jsearch_num_pages))
+    effective_num_pages = max(1, min(int(num_pages or settings.jsearch_num_pages), 3))
     params: dict[str, Any] = {
         "query": clean_query,
         "page": str(max(1, page)),
@@ -151,12 +186,31 @@ def search_jobs_jsearch(
         params["remote_jobs_only"] = "true"
 
     try:
+        if settings.jobs_cache_enabled:
+            cached = get_jobs_cache(settings.sqlite_db_path).get("jsearch", params, settings.jobs_cache_ttl_seconds)
+            if cached is not None and isinstance(cached.get("jobs"), list):
+                record_api_call("jsearch", cache_hit=True)
+                emit_trace(
+                    "tool",
+                    f"Cache HIT (JSearch): '{clean_query}' ({len(cached['jobs'])} postings)",
+                    node="fetch_postings",
+                    detail=f"CACHE HIT params={json.dumps(params)}",
+                )
+                return {
+                    "query": clean_query,
+                    "jobs": cached["jobs"],
+                    "count": len(cached["jobs"]),
+                    "error": None,
+                    "cached": True,
+                }
+
         emit_trace(
             "tool",
             f"GET JSearch: '{clean_query}' (country={params['country']}, date={params['date_posted']})",
             node="fetch_postings",
             detail=f"REQ GET {settings.jsearch_endpoint}\nParams: {json.dumps(params)}",
         )
+        record_api_call("jsearch", cache_hit=False)
         payload = _execute_jsearch_request(
             endpoint=settings.jsearch_endpoint,
             api_key=settings.openwebninja_api_key,
@@ -174,6 +228,8 @@ def search_jobs_jsearch(
                 "error": "JSearch API returned unexpected 'data' format.",
             }
         compact = [_compact_posting(item) for item in raw_list if isinstance(item, dict)]
+        if settings.jobs_cache_enabled:
+            get_jobs_cache(settings.sqlite_db_path).set("jsearch", params, {"jobs": compact})
         sample_preview = [
             f"{j.get('job_title', '?')} @ {j.get('employer_name', '?')} ({j.get('job_city') or j.get('job_country') or '?'})"
             for j in compact[:3]
@@ -187,11 +243,11 @@ def search_jobs_jsearch(
         return {"query": clean_query, "jobs": compact, "count": len(compact), "error": None}
 
     except RetryableAPIError as exc:
-        msg = f"JSearch API rate-limited or unavailable after retries for '{clean_query}': {exc}"
+        msg = redact_secrets(f"JSearch API rate-limited or unavailable after retries for '{clean_query}': {exc}")
         logger.warning(msg)
         return {"query": clean_query, "jobs": [], "count": 0, "error": msg}
     except httpx.TimeoutException as exc:
-        msg = f"JSearch API request timed out for '{clean_query}': {exc}"
+        msg = redact_secrets(f"JSearch API request timed out for '{clean_query}': {exc}")
         logger.warning(msg)
         return {"query": clean_query, "jobs": [], "count": 0, "error": msg}
     except httpx.HTTPStatusError as exc:
@@ -210,19 +266,19 @@ def search_jobs_jsearch(
                 text = (exc.response.text or "").strip()[:160]
                 if text:
                     detail = f" ({text})"
-        msg = f"JSearch API HTTP {status}{detail} for '{clean_query}': {exc}"
+        msg = redact_secrets(f"JSearch API HTTP {status}{detail} for '{clean_query}': {exc}")
         logger.error(msg)
         return {"query": clean_query, "jobs": [], "count": 0, "error": msg}
     except httpx.HTTPError as exc:
-        msg = f"JSearch network error for '{clean_query}': {exc}"
+        msg = redact_secrets(f"JSearch network error for '{clean_query}': {exc}")
         logger.error(msg)
         return {"query": clean_query, "jobs": [], "count": 0, "error": msg}
     except (ValueError, TypeError) as exc:
-        msg = f"Invalid response payload from JSearch API for '{clean_query}': {exc}"
+        msg = redact_secrets(f"Invalid response payload from JSearch API for '{clean_query}': {exc}")
         logger.error(msg)
         return {"query": clean_query, "jobs": [], "count": 0, "error": msg}
     except Exception as exc:
-        msg = f"Unexpected JSearch tool failure for '{clean_query}': {exc}"
+        msg = redact_secrets(f"Unexpected JSearch tool failure for '{clean_query}': {exc}")
         logger.exception(msg)
         return {"query": clean_query, "jobs": [], "count": 0, "error": msg}
 
@@ -247,6 +303,7 @@ def _compact_adzuna_posting(raw: dict[str, Any], country: str) -> dict[str, Any]
         "job_salary_currency": currency,
         "job_salary_period": "YEAR",
         "job_required_skills": [],
+        "source_provider": "adzuna",
         "job_description": str(raw.get("description") or "")[:2500],
     }
 
@@ -277,6 +334,21 @@ def search_adzuna_jobs(
         params["where"] = where.strip()
 
     try:
+        cache_key_params = {k: v for k, v in params.items() if k not in {"app_id", "app_key"}}
+        cache_key_params["country"] = cc
+        cache_key_params["page"] = max(1, page)
+        if settings.jobs_cache_enabled:
+            cached = get_jobs_cache(settings.sqlite_db_path).get("adzuna", cache_key_params, settings.jobs_cache_ttl_seconds)
+            if cached is not None and isinstance(cached.get("jobs"), list):
+                record_api_call("adzuna", cache_hit=True)
+                emit_trace(
+                    "tool",
+                    f"Cache HIT (Adzuna): '{what}' ({len(cached['jobs'])} postings)",
+                    node="fetch_postings",
+                    detail=f"CACHE HIT params={json.dumps(cache_key_params)}",
+                )
+                return {"query": what, "jobs": cached["jobs"], "count": len(cached["jobs"]), "error": None, "cached": True}
+
         sanitized_params = {k: v for k, v in params.items() if k not in {"app_id", "app_key"}}
         emit_trace(
             "tool",
@@ -284,12 +356,15 @@ def search_adzuna_jobs(
             node="fetch_postings",
             detail=f"REQ GET {url}\nParams: {json.dumps(sanitized_params)}",
         )
+        record_api_call("adzuna", cache_hit=False)
         with httpx.Client(timeout=settings.request_timeout_seconds) as client:
             resp = client.get(url, params=params, headers={"Accept": "application/json"})
             resp.raise_for_status()
             payload = resp.json()
         results = payload.get("results") or []
         jobs = [_compact_adzuna_posting(item, cc) for item in results if isinstance(item, dict)]
+        if settings.jobs_cache_enabled:
+            get_jobs_cache(settings.sqlite_db_path).set("adzuna", cache_key_params, {"jobs": jobs})
         sample_preview = [f"{j.get('job_title', '?')} @ {j.get('employer_name', '?')}" for j in jobs[:3]]
         emit_trace(
             "tool",
@@ -298,8 +373,21 @@ def search_adzuna_jobs(
             detail=f"RES count={len(jobs)} | sample={json.dumps(sample_preview)}",
         )
         return {"query": what, "jobs": jobs, "count": len(jobs), "error": None}
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code if exc.response is not None else "unknown"
+        msg = redact_secrets(
+            f"Adzuna API HTTP {status} for '{what}'",
+            settings.adzuna_app_id,
+            settings.adzuna_app_key,
+        )
+        logger.warning(msg)
+        return {"query": what, "jobs": [], "count": 0, "error": msg}
     except Exception as exc:
-        msg = f"Adzuna fallback error for '{what}': {exc}"
+        msg = redact_secrets(
+            f"Adzuna fallback error for '{what}': {exc}",
+            settings.adzuna_app_id,
+            settings.adzuna_app_key,
+        )
         logger.warning(msg)
         return {"query": what, "jobs": [], "count": 0, "error": msg}
 
@@ -335,6 +423,19 @@ def search_market_benchmarks(
         return {"results": [], "source": None, "error": "Empty benchmark query."}
 
     domains = [d.strip() for d in (include_domains or []) if isinstance(d, str) and d.strip()]
+    bench_cache_params = {"query": clean_q, "max_results": max_results, "domains": domains}
+    if settings.jobs_cache_enabled:
+        cached_bench = get_jobs_cache(settings.sqlite_db_path).get(
+            "web_benchmarks", bench_cache_params, settings.jobs_cache_ttl_seconds
+        )
+        if cached_bench is not None and isinstance(cached_bench.get("results"), list):
+            record_api_call("web_benchmarks", cache_hit=True)
+            return {
+                "results": cached_bench["results"],
+                "source": cached_bench.get("source"),
+                "error": None,
+                "cached": True,
+            }
 
     if settings.tavily_api_key:
         try:
@@ -352,6 +453,7 @@ def search_market_benchmarks(
                 node="fetch_postings",
                 detail=f"REQ POST https://api.tavily.com/search\nBody: {json.dumps(tavily_req)}",
             )
+            record_api_call("web_benchmarks", cache_hit=False)
             with httpx.Client(timeout=settings.request_timeout_seconds) as client:
                 resp = client.post(
                     "https://api.tavily.com/search",
@@ -385,6 +487,10 @@ def search_market_benchmarks(
                             }
                         )
             if items:
+                if settings.jobs_cache_enabled:
+                    get_jobs_cache(settings.sqlite_db_path).set(
+                        "web_benchmarks", bench_cache_params, {"results": items, "source": "tavily"}
+                    )
                 emit_trace(
                     "tool",
                     f"Tavily returned {len(items)} item(s)",
@@ -393,7 +499,7 @@ def search_market_benchmarks(
                 )
                 return {"results": items, "source": "tavily", "error": None}
         except Exception as exc:
-            logger.warning("Tavily benchmark search failed, trying Exa fallback: %s", exc)
+            logger.warning("Tavily benchmark search failed, trying Exa fallback: %s", redact_secrets(str(exc), settings.tavily_api_key))
 
     if settings.exa_api_key:
         try:
@@ -410,6 +516,7 @@ def search_market_benchmarks(
                 node="fetch_postings",
                 detail=f"REQ POST https://api.exa.ai/search\nBody: {json.dumps(exa_req)}",
             )
+            record_api_call("web_benchmarks", cache_hit=False)
             with httpx.Client(timeout=settings.request_timeout_seconds) as client:
                 resp = client.post(
                     "https://api.exa.ai/search",
@@ -428,6 +535,10 @@ def search_market_benchmarks(
                 for r in (payload.get("results") or [])
                 if isinstance(r, dict)
             ]
+            if items and settings.jobs_cache_enabled:
+                get_jobs_cache(settings.sqlite_db_path).set(
+                    "web_benchmarks", bench_cache_params, {"results": items, "source": "exa"}
+                )
             emit_trace(
                 "tool",
                 f"Exa returned {len(items)} item(s)",
@@ -436,7 +547,26 @@ def search_market_benchmarks(
             )
             return {"results": items, "source": "exa", "error": None}
         except Exception as exc:
-            logger.warning("Exa benchmark search failed: %s", exc)
-            return {"results": [], "source": "exa", "error": str(exc)}
+            safe_err = redact_secrets(str(exc), settings.exa_api_key)
+            logger.warning("Exa benchmark search failed: %s", safe_err)
+            return {"results": [], "source": "exa", "error": safe_err}
 
     return {"results": [], "source": None, "error": None}
+
+
+@tool("search_ats_jobs")
+def search_ats_jobs(
+    role: str,
+    location: str = "",
+    country: str = "us",
+    max_postings: int = 15,
+) -> dict[str, Any]:
+    """Search structured public Greenhouse, Lever, and Ashby ATS boards for startup postings."""
+    from app.tools.ats_connectors import fetch_native_ats_postings
+
+    return fetch_native_ats_postings(
+        role=role,
+        location=location,
+        country=country,
+        max_postings=max_postings,
+    )
