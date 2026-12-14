@@ -20,6 +20,15 @@ def _clean_optional_key(name: str) -> str:
     return val
 
 
+def _parse_csv(name: str, default: tuple[str, ...]) -> tuple[str, ...]:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    if not raw.strip():
+        return ()
+    return tuple(item.strip() for item in raw.split(",") if item.strip())
+
+
 @dataclass(frozen=True)
 class Settings:
     """Application settings loaded from environment variables."""
@@ -42,6 +51,17 @@ class Settings:
     adzuna_app_key: str = ""
     tavily_api_key: str = ""
     exa_api_key: str = ""
+    # Persistence & Jobs API Cache
+    checkpoint_backend: str = "sqlite"
+    sqlite_db_path: str = ".data/scout.db"
+    postgres_uri: str = ""
+    jobs_cache_enabled: bool = True
+    jobs_cache_ttl_seconds: int = 86400
+    # Native public ATS connectors (Greenhouse / Lever / Ashby)
+    enable_ats_connectors: bool = True
+    ats_greenhouse_boards: tuple[str, ...] = ("figma", "anthropic", "vercel", "razorpay", "scaleai")
+    ats_lever_boards: tuple[str, ...] = ("postman", "plaid")
+    ats_ashby_boards: tuple[str, ...] = ("openai", "linear", "ramp", "replit")
 
 
 def _parse_int(name: str, default: int, minimum: int = 1) -> int:
@@ -106,10 +126,10 @@ def get_settings(require_keys: bool = True) -> Settings:
     return Settings(
         google_api_key=google_api_key or google_api_key_fallback,
         google_api_key_fallback=google_api_key_fallback,
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash").strip() or "gemini-3.5-flash",
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite",
         gemini_fallback_model=(
-            os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
-            or "gemini-3.5-flash-lite"
+            os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash").strip()
+            or "gemini-3.8-flash"
         ),
         gemini_embedding_model=(
             os.getenv("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001").strip()
@@ -130,4 +150,19 @@ def get_settings(require_keys: bool = True) -> Settings:
         adzuna_app_key=adzuna_app_key,
         tavily_api_key=_clean_optional_key("TAVILY_API_KEY"),
         exa_api_key=_clean_optional_key("EXA_API_KEY"),
+        checkpoint_backend=(
+            os.getenv("CHECKPOINT_BACKEND", "sqlite").strip().lower() or "sqlite"
+        ),
+        sqlite_db_path=(
+            os.getenv("SQLITE_DB_PATH", ".data/scout.db").strip() or ".data/scout.db"
+        ),
+        postgres_uri=_clean_optional_key("POSTGRES_URI"),
+        jobs_cache_enabled=_parse_bool("JOBS_CACHE_ENABLED", True),
+        jobs_cache_ttl_seconds=_parse_int("JOBS_CACHE_TTL_SECONDS", 86400, minimum=0),
+        enable_ats_connectors=_parse_bool("ENABLE_ATS_CONNECTORS", True),
+        ats_greenhouse_boards=_parse_csv(
+            "ATS_GREENHOUSE_BOARDS", ("figma", "anthropic", "vercel", "razorpay", "scaleai")
+        ),
+        ats_lever_boards=_parse_csv("ATS_LEVER_BOARDS", ("postman", "plaid")),
+        ats_ashby_boards=_parse_csv("ATS_ASHBY_BOARDS", ("openai", "linear", "ramp", "replit")),
     )

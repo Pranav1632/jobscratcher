@@ -5,13 +5,12 @@ from __future__ import annotations
 from functools import partial
 from typing import Any
 
-from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.store.base import BaseStore
 from langgraph.types import Send
 
 from app.config import get_settings
-from app.memory import get_default_store
+from app.persistence import create_checkpointer, create_store
 from app.nodes.analysis import aggregate_metrics, analyze_batch
 from app.nodes.clarification import clarify_user
 from app.nodes.cleaning import clean_and_dedupe
@@ -29,6 +28,8 @@ def route_clarity(state: AgentState) -> str:
 
 def route_after_plan(state: AgentState) -> str:
     """Optional HITL gate #2: pause for user plan approval before calling external job APIs."""
+    if state.get("full_search"):
+        return "fetch_postings"
     if state.get("require_plan_approval") and not state.get("plan_approved"):
         return "approve_plan"
     return "fetch_postings"
@@ -40,7 +41,7 @@ def route_volume_or_dispatch(state: AgentState) -> str | list[Send]:
     unique_jobs = state.get("unique_jobs") or []
     retry_count = int(state.get("retry_count") or 0)
     threshold = int(state.get("target_postings") or settings.min_postings_threshold)
-    threshold = min(threshold, settings.min_postings_threshold)
+    threshold = max(1, threshold)
 
     if len(unique_jobs) < threshold and retry_count < settings.max_broaden_retries:
         return "broaden_search"
@@ -111,6 +112,6 @@ def build_graph(
     builder.add_edge("write_brief", END)
 
     return builder.compile(
-        checkpointer=checkpointer or MemorySaver(),
-        store=store or get_default_store(),
+        checkpointer=checkpointer or create_checkpointer(),
+        store=store or create_store(),
     )

@@ -1,4 +1,4 @@
-"""Long-term memory store helpers using LangGraph Store (cross-run user preferences)."""
+"""Long-term memory store helpers using LangGraph Store (cross-run preferences & run archive)."""
 
 from __future__ import annotations
 
@@ -7,15 +7,16 @@ from typing import Any
 from langchain_core.runnables import RunnableConfig
 from langgraph.config import get_config, get_store
 from langgraph.store.base import BaseStore
-from langgraph.store.memory import InMemoryStore
 
-_DEFAULT_STORE = InMemoryStore()
+from app.persistence import create_store
+
 _NAMESPACE_PREFIX = "recruiter_prefs"
+_ARCHIVE_NAMESPACE = "run_archive"
 
 
-def get_default_store() -> InMemoryStore:
-    """Return the shared process-wide LangGraph InMemoryStore instance."""
-    return _DEFAULT_STORE
+def get_default_store() -> BaseStore:
+    """Return the configured LangGraph Store instance (SQLite, memory, or Postgres)."""
+    return create_store()
 
 
 def resolve_runtime_store(store: BaseStore | None = None) -> BaseStore | None:
@@ -105,3 +106,48 @@ def clear_user_preferences(store: BaseStore | None, user_id: str) -> None:
         active_store.delete((_NAMESPACE_PREFIX, uid), "profile")
     except Exception:
         return
+
+
+def save_run_archive(
+    store: BaseStore | None,
+    user_id: str,
+    thread_id: str,
+    brief_json: dict[str, Any],
+    brief_markdown: str,
+) -> None:
+    """Persist a completed brief summary in LangGraph Store for history & side-by-side comparison."""
+    active_store = resolve_runtime_store(store) or get_default_store()
+    if active_store is None or not thread_id or not isinstance(brief_json, dict):
+        return
+    uid = (user_id or "default").strip() or "default"
+    record = {
+        "thread_id": thread_id,
+        "role": str(brief_json.get("role") or ""),
+        "location": str(brief_json.get("location") or ""),
+        "generated_at_utc": str(brief_json.get("generated_at_utc") or ""),
+        "brief_json": brief_json,
+        "brief_markdown": brief_markdown,
+    }
+    try:
+        active_store.put((_ARCHIVE_NAMESPACE, uid), thread_id, record)
+    except Exception:
+        return
+
+
+def list_run_archive(
+    store: BaseStore | None,
+    user_id: str,
+    limit: int = 20,
+) -> list[dict[str, Any]]:
+    """Return recent completed market briefs archived for a user, newest first."""
+    active_store = resolve_runtime_store(store) or get_default_store()
+    if active_store is None:
+        return []
+    uid = (user_id or "default").strip() or "default"
+    try:
+        items = active_store.search((_ARCHIVE_NAMESPACE, uid), limit=max(1, limit))
+        rows = [dict(item.value) for item in items if isinstance(item.value, dict)]
+        rows.sort(key=lambda r: str(r.get("generated_at_utc") or ""), reverse=True)
+        return rows[:limit]
+    except Exception:
+        return []
