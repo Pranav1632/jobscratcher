@@ -14,6 +14,7 @@ from langgraph.types import Command
 
 from app.config import ConfigurationError, get_settings
 from app.graph import build_graph
+from app.telemetry import reset_run_telemetry
 
 
 def _slugify(text: str) -> str:
@@ -35,6 +36,7 @@ def run_agent_interactive(
     get_settings(require_keys=True)
     graph = build_graph()
     thread_id = str(uuid.uuid4())
+    reset_run_telemetry(thread_id)
     clean_uid = (user_id or "default").strip() or "default"
     config = {"configurable": {"thread_id": thread_id, "user_id": clean_uid}}
 
