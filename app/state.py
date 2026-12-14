@@ -40,6 +40,7 @@ class AgentState(TypedDict, total=False):
     strict_clarify: bool
     require_plan_approval: bool
     include_startups: bool
+    full_search: bool
     plan_approved: bool
 
     # 3. Search planning & retries

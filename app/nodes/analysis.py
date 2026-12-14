@@ -13,6 +13,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.llm import get_chat_model, invoke_structured_with_retry
 from app.schemas.pipeline import BatchAnalysisResult
+from app.schemas.report import compute_confidence_tag
 from app.state import AgentState, BatchAnalysisInput
 from app.tracing import emit_trace
 from app.utils.embeddings import score_semantic_relevance
@@ -24,14 +25,7 @@ logger = logging.getLogger(__name__)
 
 def _confidence_tag(count: int, total: int) -> str:
     """Assign explicit, reproducible confidence tags based on sample size & coverage."""
-    if total <= 0 or count <= 0:
-        return "Low"
-    share = count / total
-    if total >= 10 and count >= max(5, int(0.35 * total)) and share >= 0.35:
-        return "High"
-    if total >= 5 and count >= max(3, int(0.15 * total)):
-        return "Medium"
-    return "Low"
+    return compute_confidence_tag(count, total)
 
 
 _PLACEHOLDER_EMPLOYER_EXACT = {
@@ -223,6 +217,8 @@ def aggregate_metrics(state: AgentState) -> dict[str, Any]:
                 "raw_postings": len(state.get("raw_jobs") or []),
                 "recency": {"last_24h": 0, "last_7d": 0, "last_30d": 0, "older_or_unknown": 0},
                 "top_employers": [],
+                "company_directory": [],
+                "source_breakdown": {},
                 "compensation": {
                     "currency": currency,
                     "period": "annual",
@@ -261,14 +257,76 @@ def aggregate_metrics(state: AgentState) -> dict[str, Any]:
     ]
     total = len(relevant_jobs)
 
-    # 1. Employers & recency (exclude placeholder/confidential company labels)
+    # 1. Employers, company directory, source mix & recency (exclude placeholder/confidential company labels)
     emp_counts = Counter(
         str(j.get("employer_name") or "").strip()
         for j in relevant_jobs
         if _is_valid_employer(str(j.get("employer_name") or ""))
     )
-    top_employers = [{"name": name, "count": cnt} for name, cnt in emp_counts.most_common(5)]
+    top_employers = [{"name": name, "count": cnt} for name, cnt in emp_counts.most_common(10)]
     recency = _compute_recency(relevant_jobs)
+
+    source_counter: Counter[str] = Counter()
+    emp_details: dict[str, dict[str, Any]] = {}
+    for idx, job in enumerate(relevant_jobs):
+        jid = str(job.get("job_id") or "")
+        prov = str(job.get("source_provider") or "").strip().lower()
+        if not prov:
+            if jid.startswith("adzuna_"):
+                prov = "adzuna"
+            elif jid.startswith("gh_"):
+                prov = "greenhouse"
+            elif jid.startswith("lever_"):
+                prov = "lever"
+            elif jid.startswith("ashby_"):
+                prov = "ashby"
+            else:
+                prov = "jsearch"
+        source_counter[prov] += 1
+
+        emp_name = str(job.get("employer_name") or "").strip()
+        if not _is_valid_employer(emp_name):
+            continue
+        bucket = emp_details.setdefault(
+            emp_name,
+            {
+                "name": emp_name,
+                "count": 0,
+                "remote_count": 0,
+                "disclosed_salary_count": 0,
+                "sample_titles": [],
+                "sample_apply_url": "",
+                "sources": set(),
+            },
+        )
+        bucket["count"] += 1
+        if job.get("job_is_remote"):
+            bucket["remote_count"] += 1
+        sal = relevant_salaries[idx] if idx < len(relevant_salaries) else {}
+        if sal.get("has_salary"):
+            bucket["disclosed_salary_count"] += 1
+        title = str(job.get("job_title") or "").strip()
+        if title and title not in bucket["sample_titles"] and len(bucket["sample_titles"]) < 3:
+            bucket["sample_titles"].append(title)
+        url = str(job.get("job_apply_link") or "").strip()
+        if url and not bucket["sample_apply_url"]:
+            bucket["sample_apply_url"] = url
+        bucket["sources"].add(prov)
+
+    company_directory = [
+        {
+            "name": info["name"],
+            "count": info["count"],
+            "share_pct": round((info["count"] / total) * 100.0, 1) if total > 0 else 0.0,
+            "remote_count": info["remote_count"],
+            "disclosed_salary_count": info["disclosed_salary_count"],
+            "sample_titles": info["sample_titles"],
+            "sample_apply_url": info["sample_apply_url"],
+            "sources": sorted(info["sources"]),
+        }
+        for info in sorted(emp_details.values(), key=lambda x: (-x["count"], x["name"]))[:30]
+    ]
+    source_breakdown = dict(source_counter)
 
     # 2. Compensation via Pandas
     midpoints = [
@@ -331,6 +389,9 @@ def aggregate_metrics(state: AgentState) -> dict[str, Any]:
         jobs=relevant_jobs,
         allow_remote_embeddings=total <= 60,
     )
+    if semantic.get("fallback_reason"):
+        extra_assumptions.append(str(semantic["fallback_reason"]))
+
     knowledge_graph = build_talent_knowledge_graph(
         role=role,
         location=location,
@@ -341,12 +402,33 @@ def aggregate_metrics(state: AgentState) -> dict[str, Any]:
         title_clusters=semantic["title_clusters"],
     )
 
+    evidence_postings: list[dict[str, Any]] = []
+    for idx, job in enumerate(relevant_jobs[:50]):
+        jid = str(job.get("job_id") or f"idx_{idx}")
+        sal = relevant_salaries[idx] if idx < len(relevant_salaries) else {}
+        loc_parts = [str(job.get(k) or "").strip() for k in ("job_city", "job_state", "job_country")]
+        loc_str = ", ".join(p for p in loc_parts if p)
+        evidence_postings.append(
+            {
+                "job_id": jid,
+                "job_title": str(job.get("job_title") or "").strip(),
+                "employer_name": str(job.get("employer_name") or "Unknown").strip() or "Unknown",
+                "location": loc_str,
+                "apply_url": str(job.get("job_apply_link") or "").strip(),
+                "posted_at": job.get("job_posted_at_datetime_utc"),
+                "annual_salary_midpoint": sal.get("annual_midpoint") if sal.get("has_salary") else None,
+                "skills": resolved_skills_by_job.get(jid, [])[:8],
+            }
+        )
+
     return {
         "aggregated_metrics": {
             "total_postings": total,
             "raw_postings": len(state.get("raw_jobs") or []),
             "recency": recency,
             "top_employers": top_employers,
+            "company_directory": company_directory,
+            "source_breakdown": source_breakdown,
             "compensation": {
                 "currency": currency,
                 "period": "annual",
@@ -362,6 +444,7 @@ def aggregate_metrics(state: AgentState) -> dict[str, Any]:
             "title_clusters": semantic["title_clusters"],
             "semantic_method": semantic["method"],
             "knowledge_graph": knowledge_graph,
+            "evidence_postings": evidence_postings,
         },
         "assumptions": extra_assumptions,
     }

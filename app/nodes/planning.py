@@ -57,7 +57,9 @@ def plan_search(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
     location = (state.get("location") or "").strip()
     country = (state.get("country") or "us").lower()[:2]
     work_mode = state.get("work_mode")
-    include_startups = bool(state.get("include_startups", False))
+    full_search = bool(state.get("full_search", False))
+    include_startups = True if full_search else bool(state.get("include_startups", False))
+    min_target = max(20, settings.min_postings_threshold) if full_search else settings.min_postings_threshold
     emit_trace("step", f"Planning search queries for '{role}' in '{location}'...", node="plan_search")
 
     try:
@@ -92,7 +94,7 @@ def plan_search(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
             node_name="plan_search",
         )
         plan_dict = _with_startup_variant(plan.model_dump(), role, location, include_startups)
-        if state.get("require_plan_approval") and not state.get("plan_approved"):
+        if not full_search and state.get("require_plan_approval") and not state.get("plan_approved"):
             queries_preview = [plan_dict.get("primary_query", ""), *(plan_dict.get("alternative_queries") or [])]
             emit_trace(
                 "step",
@@ -102,14 +104,14 @@ def plan_search(state: AgentState, llm: Any | None = None) -> dict[str, Any]:
             )
         return {
             "search_plan": plan_dict,
-            "target_postings": max(settings.min_postings_threshold, plan.target_postings),
+            "target_postings": max(min_target, plan.target_postings),
             "retry_count": 0,
         }
     except Exception as exc:
         logger.warning("plan_search LLM failed, using deterministic fallback: %s", exc)
         return {
             "search_plan": _fallback_initial_plan(state),
-            "target_postings": settings.min_postings_threshold,
+            "target_postings": min_target,
             "retry_count": 0,
             "assumptions": [f"Search planning used deterministic fallback: {exc}"],
         }
