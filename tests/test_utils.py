@@ -310,3 +310,85 @@ def test_noise_cleanup_employers_experience_and_web_snippets() -> None:
     assert "**Market Salary Summary**" in md
     assert "[](" not in md
     assert md.count("Market Salary Summary") == 1
+
+
+def test_salary_asymmetric_k_daily_and_unannotated_ranges() -> None:
+    asym = normalize_job_salary(
+        {"job_title": "Engineer", "job_description": "Salary range: $50k - 80 per year"},
+        target_currency="USD",
+    )
+    assert asym["has_salary"] is True
+    assert asym["annual_min"] == 50_000.0
+    assert asym["annual_max"] == 80_000.0
+
+    daily = normalize_job_salary(
+        {"job_title": "Contractor", "job_description": "Pay: $300/day"},
+        target_currency="USD",
+    )
+    assert daily["has_salary"] is True
+    assert daily["annual_min"] == 300 * 260
+
+    unannotated = normalize_job_salary(
+        {"job_title": "Analyst", "job_description": "Includes $200 - $300 home office stipend."},
+        target_currency="USD",
+    )
+    assert unannotated["has_salary"] is False
+
+
+def test_skills_ignores_rd_and_extracts_ai_ml() -> None:
+    skills = extract_skills_from_text("We value R&D and R&R experience alongside ML and AI systems.")
+    assert "R" not in skills
+    assert "Machine Learning" in skills
+    assert "AI" in skills
+
+
+def test_semantic_title_clustering_and_brief_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.schemas.report import (
+        CompensationSummary,
+        HiringOutlook,
+        InsightItem,
+        MarketBrief,
+        PostingEvidence,
+        Recommendations,
+        RunNotes,
+    )
+    from app.utils.embeddings import score_semantic_relevance
+
+    monkeypatch.setenv("ENABLE_EMBEDDINGS", "false")
+    jobs = [
+        {"job_id": "1", "job_title": "Senior Data Analyst", "job_description": "SQL and Python"},
+        {"job_id": "2", "job_title": "Senior Data Analyst (Remote)", "job_description": "SQL and BI"},
+        {"job_id": "3", "job_title": "Business Data Analyst", "job_description": "Excel and Tableau"},
+    ]
+    sem = score_semantic_relevance("Data Analyst", "Austin", jobs, allow_remote_embeddings=False)
+    assert len(sem["title_clusters"]) == 2
+    assert sem["title_clusters"][0]["count"] == 2
+
+    brief = MarketBrief(
+        role="Data Analyst",
+        location="Austin",
+        generated_at_utc="2026-12-14T00:00:00Z",
+        data_quality_note="Limited sample size.",
+        summary="Summary text.",
+        insights=[InsightItem(finding="Hallucinated high count", confidence="High", posting_count=99)],
+        compensation=CompensationSummary(currency="USD", disclosed_postings=0, disclosure_rate_pct=0.0),
+        recency={"last_24h": 1, "last_7d": 2, "last_30d": 0, "older_or_unknown": 0},
+        evidence_postings=[
+            PostingEvidence(
+                job_id="1",
+                job_title="Senior Data Analyst",
+                employer_name="Acme",
+                location="Austin, TX",
+                apply_url="https://example.com/1",
+            )
+        ],
+        recommendations=Recommendations(suggested_title="Data Analyst", salary_band="Undisclosed"),
+        hiring_outlook=HiringOutlook(status="Hard to fill", reason="Limited volume."),
+        run_notes=RunNotes(postings_fetched=3, postings_analysed=3, search_retries=2),
+    )
+    assert brief.insights[0].posting_count == 3
+    assert brief.insights[0].confidence == "Low"
+    md = brief.to_markdown()
+    assert "## Posting Freshness" in md
+    assert "## Sample Source Postings" in md
+    assert "Data Quality Notice" in md

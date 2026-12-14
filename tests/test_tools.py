@@ -211,3 +211,26 @@ def test_tavily_and_exa_benchmark_fallbacks(monkeypatch: pytest.MonkeyPatch) -> 
     exa_res = jobs_api.search_market_benchmarks.invoke({"query": "Software Engineer salary Austin"})
     assert exa_res["source"] == "exa"
     assert exa_res["results"][0]["title"] == "Levels.fyi"
+
+
+def test_adzuna_redacts_credentials_on_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ADZUNA_APP_ID", "secret-app-id-123")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "secret-app-key-999")
+
+    req = httpx.Request(
+        "GET",
+        "https://api.adzuna.com/v1/api/jobs/us/search/1?app_id=secret-app-id-123&app_key=secret-app-key-999&what=Analyst",
+    )
+    resp = httpx.Response(403, request=req, text="Forbidden")
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value.get.side_effect = httpx.HTTPStatusError(
+        f"Client error '403 Forbidden' for url '{req.url}'",
+        request=req,
+        response=resp,
+    )
+    monkeypatch.setattr(jobs_api.httpx, "Client", lambda **_: mock_client)
+
+    res = jobs_api.search_adzuna_jobs.invoke({"what": "Analyst", "where": "Austin", "country": "us"})
+    assert res["count"] == 0
+    assert "secret-app-id-123" not in res["error"]
+    assert "secret-app-key-999" not in res["error"]

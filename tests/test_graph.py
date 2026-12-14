@@ -588,3 +588,99 @@ def test_long_term_memory_store_persists_preferences_across_threads(monkeypatch:
 
     updated_prefs = load_user_preferences(store, "recruiter-alice")
     assert "Data Analyst (Bangalore)" in updated_prefs.get("recent_roles", [])
+
+
+def test_location_country_matching_word_boundaries() -> None:
+    from app.nodes.intake import _match_location_defaults
+
+    assert _match_location_defaults("Indiana")[:2] == ("us", "USD")
+    assert _match_location_defaults("Indianapolis, Indiana")[:2] == ("us", "USD")
+    assert _match_location_defaults("Sukkur, Pakistan")[:2] == ("pk", "PKR")
+    assert _match_location_defaults("Berlin, Germany")[:2] == ("de", "EUR")
+    assert _match_location_defaults("Singapore")[:2] == ("sg", "SGD")
+    assert _match_location_defaults("Dublin, Ireland")[:2] == ("ie", "EUR")
+    assert _match_location_defaults("Belarus") == ("", "USD", None)
+
+
+def test_clarification_dedupes_intent_slots_and_heuristic_merge() -> None:
+    from app.nodes.clarification import _apply_heuristic_clarification
+    from app.nodes.intake import intake_request
+
+    class DupQuestionStructured:
+        def invoke(self, _messages: list[Any]) -> IntakeResult:
+            return IntakeResult(
+                role="Engineer",
+                location="Texas",
+                country="us",
+                currency="USD",
+                is_clear=False,
+                clarity_reason="Role and location are broad.",
+                clarifying_questions=[
+                    "What specific type of engineering role are you hiring for?",
+                    "Which city or region in Texas should I search?",
+                    "Which specific discipline or job title do you mean by Engineer?",
+                ],
+            )
+
+    class DupQuestionLLM:
+        def with_structured_output(self, _schema: type) -> DupQuestionStructured:
+            return DupQuestionStructured()
+
+    res = intake_request({"raw_request": "Engineer, Texas"}, llm=DupQuestionLLM())
+    assert res["is_clear"] is False
+    assert len(res["clarifying_questions"]) == 2
+
+    role, loc, cc, curr, _ = _apply_heuristic_clarification(
+        "Engineer", "Texas", "us", "USD", "Software Engineer in Austin, TX"
+    )
+    assert role == "Software Engineer"
+    assert loc == "Austin, TX"
+    assert cc == "us"
+    assert curr == "USD"
+
+
+def test_adzuna_supplements_partial_jsearch_and_include_startups_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    from langgraph.store.memory import InMemoryStore
+    from app.memory import save_user_preferences
+    from app.nodes.fetching import fetch_postings
+    from app.nodes.intake import intake_request
+
+    monkeypatch.setenv("ADZUNA_APP_ID", "adz-id")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "adz-key")
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "10")
+
+    jsearch_partial = _make_sample_jobs(3, with_salary=True, country="US")
+    adzuna_extra = _make_sample_jobs(4, with_salary=True, country="US")
+    for idx, j in enumerate(adzuna_extra):
+        j["job_id"] = f"adzuna_{idx}"
+        j["job_apply_link"] = f"https://adzuna.example.com/{idx}"
+
+    monkeypatch.setattr(
+        jobs_api.search_jobs_jsearch,
+        "func",
+        lambda **kwargs: {"query": kwargs.get("query"), "jobs": jsearch_partial, "count": 3, "error": None},
+    )
+    monkeypatch.setattr(
+        jobs_api.search_adzuna_jobs,
+        "func",
+        lambda **kwargs: {"query": kwargs.get("what"), "jobs": adzuna_extra, "count": 4, "error": None},
+    )
+
+    fetched = fetch_postings(
+        {
+            "role": "Data Analyst",
+            "location": "Austin, TX",
+            "country": "us",
+            "target_postings": 10,
+            "search_plan": {"primary_query": "Data Analyst in Austin, TX", "alternative_queries": []},
+        },
+        llm=FakeLLM(),
+    )
+    assert len(fetched["raw_jobs"]) == 7
+    assert any("Supplemented JSearch" in a for a in fetched.get("assumptions") or [])
+
+    store = InMemoryStore()
+    save_user_preferences(store, "startup-recruiter", {"include_startups": True})
+    monkeypatch.setattr("app.nodes.intake.load_user_preferences", lambda _s, uid: store.get(("recruiter_prefs", uid), "profile").value)
+    intake_out = intake_request({"raw_request": "Data Analyst, Bangalore", "user_id": "startup-recruiter"}, llm=FakeLLM())
+    assert intake_out["include_startups"] is True

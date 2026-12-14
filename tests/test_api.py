@@ -208,3 +208,52 @@ def test_preferences_get_and_delete_endpoints(client: TestClient) -> None:
     del_resp = client.delete("/api/preferences", params={"user_id": "api-recruiter-1"})
     assert del_resp.status_code == 200
     assert del_resp.json()["preferences"] == {}
+
+
+def test_stream_resume_preserves_user_id_for_preferences(client: TestClient) -> None:
+    client.delete("/api/preferences", params={"user_id": "default"})
+    client.delete("/api/preferences", params={"user_id": "recruiter-x"})
+
+    start_resp = client.post(
+        "/api/runs/stream",
+        json={"request": "Engineer, Texas", "user_id": "recruiter-x"},
+    )
+    assert start_resp.status_code == 200
+    thread_id = _parse_sse_events(start_resp.text)[-1][1]["thread_id"]
+
+    resume_resp = client.post(
+        f"/api/runs/{thread_id}/resume/stream",
+        json={"answer": "Software Engineer in Austin, TX"},
+    )
+    assert resume_resp.status_code == 200
+    assert _parse_sse_events(resume_resp.text)[-1][0] == "completed"
+
+    prefs_x = client.get("/api/preferences", params={"user_id": "recruiter-x"}).json()["preferences"]
+    prefs_default = client.get("/api/preferences", params={"user_id": "default"}).json()["preferences"]
+    assert "Software Engineer (Austin, TX)" in prefs_x.get("recent_roles", [])
+    assert "Software Engineer (Austin, TX)" not in prefs_default.get("recent_roles", [])
+
+
+def test_api_auth_token_and_run_lifecycle_endpoints(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    start_resp = client.post("/api/runs", json={"request": "Data Analyst, Bangalore"})
+    assert start_resp.status_code == 200
+    thread_id = start_resp.json()["thread_id"]
+
+    get_resp = client.get(f"/api/runs/{thread_id}")
+    assert get_resp.status_code == 200
+    assert get_resp.json()["brief_json"]["role"] == "Data Analyst"
+
+    del_resp = client.delete(f"/api/runs/{thread_id}")
+    assert del_resp.status_code == 200
+    assert client.get(f"/api/runs/{thread_id}").status_code == 404
+
+    monkeypatch.setenv("API_AUTH_TOKEN", "top-secret-token")
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/preferences").status_code == 401
+    assert (
+        client.get("/api/preferences", headers={"Authorization": "Bearer top-secret-token"}).status_code
+        == 200
+    )
