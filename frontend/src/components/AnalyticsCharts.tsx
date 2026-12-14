@@ -1,6 +1,11 @@
 "use client";
 
-import type { CompensationSummary, SkillDemandItem, TitleCluster } from "@/types/brief";
+import type {
+  CompanyDirectoryItem,
+  CompensationSummary,
+  SkillDemandItem,
+  TitleCluster,
+} from "@/types/brief";
 
 interface LangGraphPipelineProps {
   executedNodes: string[];
@@ -266,7 +271,7 @@ export function TitleClustersCard({
     <div className="rounded-lg border border-[#eaeaea] bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-neutral-950">
-          Semantic Title Clusters
+          Title Clusters &amp; Similarity
         </h3>
         <span className="rounded-md border border-[#eaeaea] bg-neutral-50 px-2 py-0.5 font-mono text-[11px] text-neutral-600">
           {semanticMethod || "tfidf-cosine"}
@@ -278,13 +283,254 @@ export function TitleClustersCard({
             key={c.title}
             className="flex items-center justify-between gap-2 rounded-md border border-neutral-100 bg-neutral-50/70 px-3 py-2"
           >
-            <span className="truncate font-medium text-neutral-900">{c.title}</span>
+            <span className="truncate font-medium text-neutral-900">
+              {c.title}
+              {c.variants && c.variants.length > 1 && (
+                <span className="ml-1.5 font-mono text-[10px] text-neutral-500">
+                  (+{c.variants.length - 1} var)
+                </span>
+              )}
+            </span>
             <span className="shrink-0 font-mono tabular-nums text-neutral-600">
               {c.count} post · {(c.avg_similarity * 100).toFixed(0)}% sim
             </span>
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+export function ConfidenceAndDisclosureChart({
+  skills,
+  comp,
+  totalPostings,
+}: {
+  skills: SkillDemandItem[];
+  comp: CompensationSummary;
+  totalPostings: number;
+}) {
+  const highCount = skills.filter((s) => s.confidence === "High").length;
+  const medCount = skills.filter((s) => s.confidence === "Medium").length;
+  const lowCount = skills.filter((s) => s.confidence === "Low").length;
+  const totalSkills = Math.max(1, highCount + medCount + lowCount);
+
+  const radius = 32;
+  const circumference = 2 * Math.PI * radius;
+  const disclosureRatio = Math.max(0, Math.min(1, comp.disclosure_rate_pct / 100));
+  const disclosureDash = disclosureRatio * circumference;
+
+  const segments = [
+    { label: "High", count: highCount, color: "#10b981" },
+    { label: "Medium", count: medCount, color: "#f59e0b" },
+    { label: "Low", count: lowCount, color: "#a1a1aa" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-4">
+        <svg viewBox="0 0 88 88" className="h-20 w-20 shrink-0" role="img" aria-label={`Salary disclosure rate ${comp.disclosure_rate_pct.toFixed(1)}%`}>
+          <circle
+            cx={44}
+            cy={44}
+            r={radius}
+            fill="none"
+            stroke="#f4f4f5"
+            strokeWidth={8}
+          />
+          <circle
+            cx={44}
+            cy={44}
+            r={radius}
+            fill="none"
+            stroke="#0070f3"
+            strokeWidth={8}
+            strokeLinecap="round"
+            strokeDasharray={`${disclosureDash} ${circumference}`}
+            transform="rotate(-90 44 44)"
+          />
+          <text
+            x={44}
+            y={42}
+            textAnchor="middle"
+            className="fill-neutral-950 text-[13px] font-semibold"
+          >
+            {comp.disclosure_rate_pct.toFixed(0)}%
+          </text>
+          <text
+            x={44}
+            y={54}
+            textAnchor="middle"
+            className="fill-neutral-500 text-[8px] font-mono"
+          >
+            PAY RATE
+          </text>
+        </svg>
+
+        <div className="min-w-0 flex-1 space-y-1 text-xs">
+          <p className="font-medium text-neutral-900">
+            {comp.disclosed_postings} / {totalPostings} postings disclose pay
+          </p>
+          <p className="text-neutral-500">
+            IQR spread:{" "}
+            {comp.q1_salary !== null && comp.q3_salary !== null
+              ? `${comp.currency} ${Math.round(comp.q3_salary - comp.q1_salary).toLocaleString("en-US")}`
+              : "N/A"}
+          </p>
+          <p className="text-neutral-500">
+            Confidence mix across {skills.length} tracked skill(s):
+          </p>
+        </div>
+      </div>
+
+      {/* Stacked Skill Confidence Bar */}
+      <div className="space-y-2">
+        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-neutral-100">
+          {segments.map((seg) =>
+            seg.count > 0 ? (
+              <div
+                key={seg.label}
+                style={{
+                  width: `${(seg.count / totalSkills) * 100}%`,
+                  backgroundColor: seg.color,
+                }}
+                title={`${seg.label}: ${seg.count}`}
+              />
+            ) : null
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-neutral-600">
+          {segments.map((seg) => (
+            <span key={seg.label} className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: seg.color }}
+              />
+              {seg.label}: {seg.count}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function EmployerShareChart({
+  companies,
+  fallbackEmployers,
+  totalPostings,
+}: {
+  companies?: CompanyDirectoryItem[];
+  fallbackEmployers: Array<{ name: string; count: number }>;
+  totalPostings: number;
+}) {
+  const rows =
+    companies && companies.length > 0
+      ? companies.slice(0, 7).map((c) => ({
+          name: c.name,
+          count: c.count,
+          share: c.share_pct,
+          remote: c.remote_count,
+        }))
+      : fallbackEmployers.slice(0, 7).map((e) => ({
+          name: e.name,
+          count: e.count,
+          share: totalPostings > 0 ? Number(((e.count / totalPostings) * 100).toFixed(1)) : 0,
+          remote: 0,
+        }));
+
+  if (rows.length === 0) {
+    return (
+      <p className="text-xs text-neutral-500">
+        No disclosed employers available to chart.
+      </p>
+    );
+  }
+
+  const maxCount = Math.max(1, ...rows.map((r) => r.count));
+  const top3Sum = rows.slice(0, 3).reduce((acc, r) => acc + r.count, 0);
+  const top3Conc = totalPostings > 0 ? ((top3Sum / totalPostings) * 100).toFixed(0) : "0";
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between text-xs text-neutral-500">
+        <span>Top 3 employer concentration</span>
+        <span className="rounded border border-[#eaeaea] bg-neutral-50 px-2 py-0.5 font-mono text-[11px] font-medium text-neutral-900">
+          {top3Conc}% of sample
+        </span>
+      </div>
+      <div className="space-y-2">
+        {rows.map((row) => {
+          const widthPct = Math.max(6, Math.round((row.count / maxCount) * 100));
+          return (
+            <div key={row.name} className="grid grid-cols-12 items-center gap-2 text-xs">
+              <span className="col-span-5 truncate font-medium text-neutral-800" title={row.name}>
+                {row.name}
+              </span>
+              <div className="col-span-5 h-2.5 overflow-hidden rounded-sm bg-neutral-100">
+                <div
+                  className="h-full rounded-sm bg-[#0070f3]"
+                  style={{ width: `${widthPct}%` }}
+                />
+              </div>
+              <span className="col-span-2 text-right font-mono tabular-nums text-neutral-700">
+                {row.count} <span className="text-neutral-400">({row.share.toFixed(0)}%)</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const SOURCE_COLORS: Record<string, string> = {
+  jsearch: "#0a0a0a",
+  adzuna: "#0070f3",
+  greenhouse: "#10b981",
+  lever: "#8b5cf6",
+  ashby: "#f59e0b",
+};
+
+export function SourceMixChart({
+  sourceBreakdown,
+}: {
+  sourceBreakdown?: Record<string, number>;
+}) {
+  const entries = Object.entries(sourceBreakdown || {}).filter(([, count]) => count > 0);
+  if (entries.length === 0) return null;
+
+  const total = entries.reduce((acc, [, c]) => acc + c, 0);
+  entries.sort((a, b) => b[1] - a[1]);
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex h-3 w-full overflow-hidden rounded-full bg-neutral-100">
+        {entries.map(([src, cnt]) => (
+          <div
+            key={src}
+            style={{
+              width: `${(cnt / Math.max(1, total)) * 100}%`,
+              backgroundColor: SOURCE_COLORS[src] || "#52525b",
+            }}
+            title={`${src}: ${cnt}`}
+          />
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-3 text-xs">
+        {entries.map(([src, cnt]) => (
+          <span key={src} className="inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-700">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-sm"
+              style={{ backgroundColor: SOURCE_COLORS[src] || "#52525b" }}
+            />
+            <span className="uppercase">{src}</span>
+            <span className="text-neutral-500">
+              {cnt} ({((cnt / Math.max(1, total)) * 100).toFixed(0)}%)
+            </span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

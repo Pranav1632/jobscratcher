@@ -1,20 +1,26 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
+  ConfidenceAndDisclosureChart,
+  EmployerShareChart,
   LangGraphPipeline,
   RecencyChart,
   SalaryRangeChart,
   SkillsBarChart,
+  SourceMixChart,
   TitleClustersCard,
 } from "@/components/AnalyticsCharts";
 import { KnowledgeGraph } from "@/components/KnowledgeGraph";
 import type { ConfidenceLevel, MarketBrief, OutlookStatus } from "@/types/brief";
+import { briefToCsv, downloadTextFile } from "@/utils/csv";
 
 interface MarketBriefViewProps {
   brief: MarketBrief;
   markdown: string;
   executedNodes?: string[];
+  canCompare?: boolean;
+  onOpenCompare?: () => void;
   onReset: () => void;
 }
 
@@ -35,25 +41,45 @@ function formatCurrency(val: number | null, currency: string): string {
   return `${currency} ${Math.round(val).toLocaleString("en-US")}`;
 }
 
-function downloadTextFile(filename: string, content: string, mimeType: string): void {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 export function MarketBriefView({
   brief,
   markdown,
   executedNodes = [],
+  canCompare = false,
+  onOpenCompare,
   onReset,
 }: MarketBriefViewProps) {
   const [copied, setCopied] = useState(false);
+  const [companyFilter, setCompanyFilter] = useState("");
+  const [showAllPostings, setShowAllPostings] = useState(false);
   const skillsCaptionId = useId();
   const { compensation: comp, hiring_outlook: outlook, recommendations: rec, run_notes: notes } = brief;
+
+  const companyRows = useMemo(() => {
+    const base =
+      brief.company_directory && brief.company_directory.length > 0
+        ? brief.company_directory
+        : brief.top_employers.map((e) => ({
+            name: e.name,
+            count: e.count,
+            share_pct:
+              notes.postings_analysed > 0
+                ? Number(((e.count / notes.postings_analysed) * 100).toFixed(1))
+                : 0,
+            remote_count: 0,
+            disclosed_salary_count: 0,
+            sample_titles: [] as string[],
+            sample_apply_url: "",
+            sources: [] as string[],
+          }));
+    const q = companyFilter.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.sample_titles.some((t) => t.toLowerCase().includes(q))
+    );
+  }, [brief.company_directory, brief.top_employers, companyFilter, notes.postings_analysed]);
 
   const slug = `${brief.role}_${brief.location}`
     .toLowerCase()
@@ -93,6 +119,18 @@ export function MarketBriefView({
 
         <p className="mt-2 text-sm text-neutral-600">{outlook.reason}</p>
 
+        {brief.data_quality_note && (
+          <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+            <strong>Data Quality Notice:</strong> {brief.data_quality_note}
+          </div>
+        )}
+
+        {brief.generated_at_utc && (
+          <p className="mt-2 font-mono text-[11px] text-neutral-400">
+            Generated {brief.generated_at_utc}
+          </p>
+        )}
+
         {executedNodes.length > 0 && (
           <div className="mt-4 border-t border-[#eaeaea] pt-4">
             <p className="mb-2 font-mono text-[11px] font-medium text-neutral-500 uppercase">
@@ -126,6 +164,24 @@ export function MarketBriefView({
           >
             Download .json
           </button>
+          <button
+            type="button"
+            onClick={() =>
+              downloadTextFile(`${slug || "brief"}.csv`, briefToCsv(brief), "text/csv;charset=utf-8")
+            }
+            className="vercel-btn min-h-10 rounded-md border border-[#eaeaea] bg-white px-3.5 py-2 text-xs font-medium text-neutral-800 hover:border-neutral-400"
+          >
+            Download .csv
+          </button>
+          {canCompare && onOpenCompare && (
+            <button
+              type="button"
+              onClick={onOpenCompare}
+              className="vercel-btn min-h-10 rounded-md border border-[#0070f3]/30 bg-sky-50 px-3.5 py-2 text-xs font-medium text-[#0070f3] hover:bg-sky-100"
+            >
+              Compare Briefs
+            </button>
+          )}
           <button
             type="button"
             onClick={onReset}
@@ -203,6 +259,65 @@ export function MarketBriefView({
           <h3 className="text-sm font-semibold text-neutral-950">Skill Demand Share</h3>
           <p className="mb-3 text-xs text-neutral-500">Share of unique postings</p>
           <SkillsBarChart skills={brief.top_skills} />
+        </div>
+      </div>
+
+      {/* Extended Statistical & Graphical Breakdown */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="rounded-lg border border-[#eaeaea] bg-white p-5">
+          <h3 className="text-sm font-semibold text-neutral-950">Pay Disclosure &amp; Evidence Mix</h3>
+          <p className="mb-3 text-xs text-neutral-500">Transparency gauge &amp; confidence tiers</p>
+          <ConfidenceAndDisclosureChart
+            skills={brief.top_skills}
+            comp={comp}
+            totalPostings={notes.postings_analysed}
+          />
+        </div>
+
+        <div className="rounded-lg border border-[#eaeaea] bg-white p-5">
+          <h3 className="text-sm font-semibold text-neutral-950">Company Hiring Share</h3>
+          <p className="mb-3 text-xs text-neutral-500">Top employers by posting share</p>
+          <EmployerShareChart
+            companies={brief.company_directory}
+            fallbackEmployers={brief.top_employers}
+            totalPostings={notes.postings_analysed}
+          />
+        </div>
+
+        <div className="rounded-lg border border-[#eaeaea] bg-white p-5">
+          <h3 className="text-sm font-semibold text-neutral-950">Provider &amp; Telemetry Mix</h3>
+          <p className="mb-3 text-xs text-neutral-500">Data sources, tokens &amp; cache efficiency</p>
+          <div className="space-y-4">
+            <SourceMixChart sourceBreakdown={brief.source_breakdown} />
+            {notes.cost_metrics && (
+              <div className="grid grid-cols-2 gap-2 rounded-md border border-[#eaeaea] bg-neutral-50 p-3 font-mono text-[11px]">
+                <div>
+                  <span className="text-neutral-500">LLM Tokens</span>
+                  <p className="font-semibold text-neutral-950">
+                    {notes.cost_metrics.total_tokens.toLocaleString("en-US")}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-neutral-500">Est. Cost</span>
+                  <p className="font-semibold text-neutral-950">
+                    ${notes.cost_metrics.estimated_cost_usd.toFixed(5)}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-neutral-500">LLM Calls</span>
+                  <p className="font-semibold text-neutral-950">
+                    {notes.cost_metrics.llm_calls} ({notes.cost_metrics.token_tracking_mode})
+                  </p>
+                </div>
+                <div>
+                  <span className="text-neutral-500">Cache Hits</span>
+                  <p className="font-semibold text-emerald-700">
+                    {notes.cost_metrics.cache_hits} saved
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -386,6 +501,165 @@ export function MarketBriefView({
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {/* Hiring Companies Directory */}
+      <div className="rounded-lg border border-[#eaeaea] bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-neutral-950">
+              Hiring Companies Directory ({companyRows.length})
+            </h3>
+            <p className="text-xs text-neutral-500">
+              Verified active employers found in this market scan (excluding undisclosed/confidential aggregators)
+            </p>
+          </div>
+          <input
+            type="search"
+            value={companyFilter}
+            onChange={(e) => setCompanyFilter(e.target.value)}
+            placeholder="Filter company or role title..."
+            aria-label="Filter hiring companies"
+            className="min-h-9 w-full rounded-md border border-[#d4d4d8] bg-white px-3 py-1.5 text-xs text-neutral-900 sm:w-64"
+          />
+        </div>
+
+        {companyRows.length > 0 ? (
+          <div className="table-wrapper mt-4 rounded-md border border-[#eaeaea]">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#eaeaea] bg-neutral-50 font-mono text-[10px] font-semibold tracking-wide text-neutral-600 uppercase">
+                <tr>
+                  <th scope="col" className="px-3.5 py-2.5">Company</th>
+                  <th scope="col" className="px-3.5 py-2.5 text-right">Postings</th>
+                  <th scope="col" className="px-3.5 py-2.5 text-right">Share</th>
+                  <th scope="col" className="px-3.5 py-2.5">Open Titles</th>
+                  <th scope="col" className="px-3.5 py-2.5">Tags &amp; Sources</th>
+                  <th scope="col" className="px-3.5 py-2.5 text-right">Link</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-100">
+                {companyRows.map((c) => (
+                  <tr key={c.name} className="hover:bg-neutral-50/70">
+                    <td className="px-3.5 py-2.5 font-semibold text-neutral-950">{c.name}</td>
+                    <td className="px-3.5 py-2.5 text-right font-mono tabular-nums text-neutral-800">
+                      {c.count}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-right font-mono tabular-nums text-neutral-600">
+                      {c.share_pct.toFixed(1)}%
+                    </td>
+                    <td className="px-3.5 py-2.5 text-neutral-700">
+                      {c.sample_titles.length > 0 ? c.sample_titles.join(" · ") : "—"}
+                    </td>
+                    <td className="px-3.5 py-2.5">
+                      <div className="flex flex-wrap gap-1">
+                        {c.remote_count > 0 && (
+                          <span className="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 font-mono text-[10px] text-sky-800">
+                            {c.remote_count} remote
+                          </span>
+                        )}
+                        {c.disclosed_salary_count > 0 && (
+                          <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] text-emerald-800">
+                            {c.disclosed_salary_count} pay
+                          </span>
+                        )}
+                        {c.sources.map((src) => (
+                          <span
+                            key={src}
+                            className="rounded border border-[#eaeaea] bg-neutral-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-neutral-700"
+                          >
+                            {src}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="px-3.5 py-2.5 text-right">
+                      {c.sample_apply_url && c.sample_apply_url.startsWith("http") ? (
+                        <a
+                          href={c.sample_apply_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-[#0070f3] hover:underline"
+                        >
+                          Jobs
+                        </a>
+                      ) : (
+                        <span className="text-neutral-400">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="mt-3 text-xs text-neutral-500">
+            No matching companies for the current filter.
+          </p>
+        )}
+      </div>
+
+      {/* Source Postings Evidence Trail */}
+      {brief.evidence_postings && brief.evidence_postings.length > 0 && (
+        <div className="rounded-lg border border-[#eaeaea] bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-neutral-950">
+              Sample Source Postings (Evidence Trail)
+            </h3>
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono text-[11px] text-neutral-500">
+                Showing {showAllPostings ? brief.evidence_postings.length : Math.min(10, brief.evidence_postings.length)} of {notes.postings_analysed} analysed
+              </span>
+              {brief.evidence_postings.length > 10 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllPostings((prev) => !prev)}
+                  className="vercel-btn rounded border border-[#eaeaea] bg-neutral-50 px-2.5 py-1 text-[11px] font-medium text-neutral-700 hover:border-neutral-400"
+                >
+                  {showAllPostings ? "Show Top 10" : `Show All (${brief.evidence_postings.length})`}
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="table-wrapper mt-3 rounded-md border border-[#eaeaea]">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#eaeaea] font-mono text-[10px] font-semibold tracking-wide text-neutral-600 uppercase">
+                <tr>
+                  <th scope="col" className="px-3 py-2.5">Title</th>
+                  <th scope="col" className="px-3 py-2.5">Employer</th>
+                  <th scope="col" className="px-3 py-2.5">Location</th>
+                  <th scope="col" className="px-3 py-2.5">Posted</th>
+                  <th scope="col" className="px-3 py-2.5 text-right">Source</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-100">
+                {(showAllPostings ? brief.evidence_postings : brief.evidence_postings.slice(0, 10)).map((ev) => (
+                  <tr key={ev.job_id}>
+                    <td className="px-3 py-2 font-medium text-neutral-900">{ev.job_title}</td>
+                    <td className="px-3 py-2 text-neutral-700">{ev.employer_name}</td>
+                    <td className="px-3 py-2 text-neutral-600">{ev.location || "—"}</td>
+                    <td className="px-3 py-2 font-mono text-neutral-500">
+                      {ev.posted_at ? String(ev.posted_at).slice(0, 10) : "—"}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      {ev.apply_url && ev.apply_url.startsWith("http") ? (
+                        <a
+                          href={ev.apply_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-[#0070f3] hover:underline"
+                        >
+                          Listing
+                        </a>
+                      ) : (
+                        <span className="font-mono text-neutral-400">{ev.job_id}</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

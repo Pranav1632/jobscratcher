@@ -2,9 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { LangGraphPipeline } from "@/components/AnalyticsCharts";
+import { CompareBriefsView } from "@/components/CompareBriefsView";
 import { MarketBriefView } from "@/components/MarketBriefView";
 import type {
   AgentTraceEvent,
+  ArchivedRun,
   NodeProgressEvent,
   RunResponse,
   UserPreferences,
@@ -64,15 +66,24 @@ async function consumeSseStream(
           }
         }
         if (dataLines.length > 0) {
-          const parsed = JSON.parse(dataLines.join("\n"));
+          let parsed: Record<string, unknown> | null = null;
+          try {
+            parsed = JSON.parse(dataLines.join("\n")) as Record<string, unknown>;
+          } catch {
+            parsed = null;
+          }
+          if (!parsed) {
+            boundary = buffer.indexOf("\n\n");
+            continue;
+          }
           if (eventName === "trace") {
-            handlers.onTrace(parsed as AgentTraceEvent);
+            handlers.onTrace(parsed as unknown as AgentTraceEvent);
           } else if (eventName === "node") {
-            handlers.onNode(parsed as NodeProgressEvent);
+            handlers.onNode(parsed as unknown as NodeProgressEvent);
           } else if (eventName === "paused") {
-            handlers.onPaused(parsed as RunResponse);
+            handlers.onPaused(parsed as unknown as RunResponse);
           } else if (eventName === "completed") {
-            handlers.onCompleted(parsed as RunResponse);
+            handlers.onCompleted(parsed as unknown as RunResponse);
           } else if (eventName === "error") {
             handlers.onError(String(parsed?.detail || "Streaming error occurred."));
           }
@@ -86,9 +97,9 @@ async function consumeSseStream(
 export function ScoutClient() {
   const [requestText, setRequestText] = useState("");
   const [answerText, setAnswerText] = useState("");
-  const [strictClarify, setStrictClarify] = useState(true);
-  const [requirePlanApproval, setRequirePlanApproval] = useState(true);
-  const [includeStartups, setIncludeStartups] = useState(true);
+  const [strictClarify, setStrictClarify] = useState(false);
+  const [requirePlanApproval, setRequirePlanApproval] = useState(false);
+  const [includeStartups, setIncludeStartups] = useState(false);
   const [userId] = useState("recruiter-default");
   const [savedPrefs, setSavedPrefs] = useState<UserPreferences | null>(null);
   const [editedPrimaryQuery, setEditedPrimaryQuery] = useState("");
@@ -103,6 +114,9 @@ export function ScoutClient() {
   const [liveStatus, setLiveStatus] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
+  const [archivedRuns, setArchivedRuns] = useState<ArchivedRun[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [systemSummary, setSystemSummary] = useState<{ backend?: string; cache?: boolean } | null>(null);
 
   const requestInputId = useId();
   const requestHelpId = useId();
@@ -141,8 +155,41 @@ export function ScoutClient() {
     }
   }
 
+  async function refreshHistory() {
+    try {
+      const resp = await fetch(`/api/history?user_id=${encodeURIComponent(userId)}`, {
+        cache: "no-store",
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (Array.isArray(data?.runs)) {
+          setArchivedRuns(data.runs);
+        }
+      }
+    } catch {
+      // Optional archive bar; fail quietly if backend is offline
+    }
+  }
+
+  async function refreshDeepHealth() {
+    try {
+      const resp = await fetch("/api/health/deep", { cache: "no-store" });
+      if (resp.ok) {
+        const data = await resp.json();
+        setSystemSummary({
+          backend: data?.persistence?.backend,
+          cache: Boolean(data?.cache?.enabled),
+        });
+      }
+    } catch {
+      // Ignore health poll errors
+    }
+  }
+
   useEffect(() => {
     refreshPreferences();
+    refreshHistory();
+    refreshDeepHealth();
   }, [userId]);
 
   useEffect(() => {
@@ -169,8 +216,7 @@ export function ScoutClient() {
     setTraceLog((prev) => [...prev, ev]);
   }
 
-  async function handleStartRun(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function executeStartRun(fullSearch: boolean) {
     const trimmed = requestText.trim();
     if (!trimmed) {
       setFieldError("Please enter a job role and location (e.g. 'Data Analyst, Bangalore').");
@@ -178,6 +224,7 @@ export function ScoutClient() {
       return;
     }
 
+    setCompareOpen(false);
     setFieldError(null);
     setErrorMsg(null);
     setExecutedNodes([]);
@@ -187,11 +234,15 @@ export function ScoutClient() {
       {
         kind: "step",
         node: "intake_request",
-        message: `Dispatching request to LangGraph: "${trimmed}"`,
+        message: fullSearch
+          ? `Dispatching Full Auto-Fetch (no HITL pauses): "${trimmed}"`
+          : `Dispatching request to LangGraph: "${trimmed}"`,
         elapsed_ms: 0,
       },
     ]);
-    setLiveStatus("Starting LangGraph workflow.");
+    setLiveStatus(
+      fullSearch ? "Starting full multi-source search without pauses." : "Starting LangGraph workflow."
+    );
     setPhase("loading");
 
     try {
@@ -201,9 +252,10 @@ export function ScoutClient() {
         body: JSON.stringify({
           request: trimmed,
           user_id: userId,
-          strict_clarify: strictClarify,
-          require_plan_approval: requirePlanApproval,
-          include_startups: includeStartups,
+          strict_clarify: fullSearch ? false : strictClarify,
+          require_plan_approval: fullSearch ? false : requirePlanApproval,
+          include_startups: fullSearch ? true : includeStartups,
+          full_search: fullSearch,
         }),
       });
       if (!resp.ok) {
@@ -242,6 +294,7 @@ export function ScoutClient() {
           setPhase("completed");
           setLiveStatus("Talent market brief generated.");
           refreshPreferences();
+          refreshHistory();
         },
         onError: (detail) => {
           streamFailed = true;
@@ -260,19 +313,24 @@ export function ScoutClient() {
     }
   }
 
+  async function handleStartRun(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    await executeStartRun(false);
+  }
+
   async function handleResumeRun(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!runData?.thread_id) return;
 
     const isPlanPause = runData.pause_type === "approve_plan";
     const resumePayload = isPlanPause
-      ? JSON.stringify({
+      ? {
           primary_query: editedPrimaryQuery.trim() || runData.search_plan?.primary_query || "",
           alternative_queries: editedAltQueries
             .split(",")
             .map((q) => q.trim())
             .filter(Boolean),
-        })
+        }
       : answerText.trim();
 
     setErrorMsg(null);
@@ -282,7 +340,9 @@ export function ScoutClient() {
       message: isPlanPause
         ? `Resuming thread ${runData.thread_id.slice(0, 8)} with approved search plan`
         : `Resuming thread ${runData.thread_id.slice(0, 8)} with clarification`,
-      detail: `RESUMED WITH: ${resumePayload || "(default)"}`,
+      detail: `RESUMED WITH: ${
+        typeof resumePayload === "string" ? resumePayload || "(default)" : JSON.stringify(resumePayload)
+      }`,
       elapsed_ms: 0,
     });
     setLiveStatus("Resuming paused workflow.");
@@ -331,6 +391,7 @@ export function ScoutClient() {
           setPhase("completed");
           setLiveStatus("Talent market brief generated.");
           refreshPreferences();
+          refreshHistory();
         },
         onError: (detail) => {
           setErrorMsg(detail);
@@ -386,7 +447,8 @@ export function ScoutClient() {
                     Hiring Request <span aria-hidden="true" className="text-rose-600">*</span>
                   </label>
                   <span className="font-mono text-[11px] text-neutral-500">
-                    JSearch · Adzuna · Tavily/Exa · Embeddings
+                    JSearch · Adzuna · Greenhouse/Lever/Ashby · Tavily/Exa
+                    {systemSummary?.backend ? ` · ${systemSummary.backend}` : ""}
                   </span>
                 </div>
                 <p id={requestHelpId} className="text-xs text-neutral-500">
@@ -401,6 +463,7 @@ export function ScoutClient() {
                     name="request"
                     type="search"
                     required
+                    maxLength={400}
                     value={requestText}
                     onChange={(e) => {
                       setRequestText(e.target.value);
@@ -414,9 +477,18 @@ export function ScoutClient() {
                   <button
                     type="submit"
                     disabled={phase === "loading"}
-                    className="vercel-btn min-h-11 shrink-0 rounded-md bg-neutral-950 px-5 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="vercel-btn min-h-11 shrink-0 rounded-md bg-neutral-950 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {phase === "loading" ? "Scouting..." : "Run Scout Agent"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={phase === "loading"}
+                    onClick={() => executeStartRun(true)}
+                    title="Execute a complete multi-source search & fetch (JSearch 2 pages + Adzuna + Greenhouse/Lever/Ashby ATS + Benchmarks) immediately without pausing"
+                    className="vercel-btn min-h-11 shrink-0 rounded-md border border-[#0070f3] bg-[#0070f3] px-4 py-2 text-sm font-medium text-white hover:bg-[#0060df] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {phase === "loading" ? "Fetching..." : "Full Auto-Fetch (No Pause)"}
                   </button>
                 </div>
 
@@ -502,6 +574,11 @@ export function ScoutClient() {
                       currency={savedPrefs.preferred_currency}
                     </span>
                   )}
+                  {savedPrefs.include_startups && (
+                    <span className="rounded border border-[#eaeaea] bg-white px-2 py-0.5 font-mono text-[11px]">
+                      startups=on
+                    </span>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -512,6 +589,45 @@ export function ScoutClient() {
                 </button>
               </div>
             )}
+
+          {archivedRuns.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#eaeaea] bg-white px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
+                  Archived Briefs ({archivedRuns.length}):
+                </span>
+                {archivedRuns.slice(0, 4).map((item) => (
+                  <button
+                    key={item.thread_id}
+                    type="button"
+                    onClick={() => {
+                      setCompareOpen(false);
+                      setRunData({
+                        status: "completed",
+                        thread_id: item.thread_id,
+                        questions: [],
+                        brief_json: item.brief_json,
+                        brief_markdown: item.brief_markdown,
+                      });
+                      setPhase("completed");
+                    }}
+                    className="vercel-btn rounded border border-[#eaeaea] bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-800 hover:border-neutral-400"
+                  >
+                    {item.role} · {item.location}
+                  </button>
+                ))}
+              </div>
+              {archivedRuns.length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => setCompareOpen((prev) => !prev)}
+                  className="vercel-btn rounded border border-[#0070f3]/30 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#0070f3] hover:bg-sky-100"
+                >
+                  {compareOpen ? "Close Compare" : "Compare Markets"}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -738,6 +854,7 @@ export function ScoutClient() {
                   id={clarifyInputId}
                   name="answer"
                   rows={2}
+                  maxLength={1000}
                   value={answerText}
                   onChange={(e) => setAnswerText(e.target.value)}
                   placeholder="e.g., Remote or Hybrid, 2-4 years experience (leave blank for default)"
@@ -764,12 +881,19 @@ export function ScoutClient() {
         </section>
       )}
 
+      {/* Side-by-Side Comparison View */}
+      {compareOpen && archivedRuns.length >= 2 && (
+        <CompareBriefsView runs={archivedRuns} onClose={() => setCompareOpen(false)} />
+      )}
+
       {/* Final Structured Market Brief */}
-      {phase === "completed" && runData?.brief_json && (
+      {!compareOpen && phase === "completed" && runData?.brief_json && (
         <MarketBriefView
           brief={runData.brief_json}
           markdown={runData.brief_markdown || ""}
           executedNodes={executedNodes}
+          canCompare={archivedRuns.length >= 2}
+          onOpenCompare={() => setCompareOpen(true)}
           onReset={handleReset}
         />
       )}
