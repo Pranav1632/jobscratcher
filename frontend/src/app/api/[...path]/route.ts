@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const BACKEND_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const BACKEND_API_TOKEN = (process.env.BACKEND_API_TOKEN || "").trim();
 
 async function proxyRequest(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
@@ -17,6 +18,12 @@ async function proxyRequest(request: NextRequest, context: { params: Promise<{ p
   const accept = request.headers.get("accept");
   if (accept) {
     headers.set("accept", accept);
+  }
+  const incomingAuth = request.headers.get("authorization");
+  if (incomingAuth) {
+    headers.set("authorization", incomingAuth);
+  } else if (BACKEND_API_TOKEN) {
+    headers.set("authorization", `Bearer ${BACKEND_API_TOKEN}`);
   }
 
   const init: RequestInit = {
@@ -58,5 +65,17 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
 }
 
 export async function POST(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  return proxyRequest(request, context);
+}
+
+export async function DELETE(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  return proxyRequest(request, context);
+}
+
+export async function PUT(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  return proxyRequest(request, context);
+}
+
+export async function PATCH(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   return proxyRequest(request, context);
 }

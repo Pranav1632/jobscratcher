@@ -132,10 +132,10 @@ export function KnowledgeGraph({ graph }: KnowledgeGraphProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-neutral-950">
-            Talent Knowledge Graph
+            Talent Knowledge Graph (Retrieved Sample)
           </h3>
           <p className="text-xs text-neutral-500">
-            Click any node to isolate connected title variants, employers, and required skills.
+            Derived from the retrieved posting sample — click or press Enter on any node to isolate connected title variants, employers, and required skills.
           </p>
         </div>
 
@@ -192,9 +192,19 @@ export function KnowledgeGraph({ graph }: KnowledgeGraphProps) {
             return (
               <g
                 key={node.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
+                aria-label={`${CATEGORY_STYLE[node.category].label}: ${node.label} (${node.weight} posting references)`}
                 transform={`translate(${node.x}, ${node.y})`}
                 onClick={() => setSelectedId(isSelected ? null : node.id)}
-                className="cursor-pointer"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedId(isSelected ? null : node.id);
+                  }
+                }}
+                className="cursor-pointer focus:outline-none"
                 opacity={isDimmed ? 0.3 : 1}
               >
                 <rect

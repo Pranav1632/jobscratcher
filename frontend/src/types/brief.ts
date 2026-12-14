@@ -37,6 +37,17 @@ export interface HiringOutlook {
   reason: string;
 }
 
+export interface RunCostMetrics {
+  llm_calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
+  estimated_cost_usd: number;
+  external_api_calls: Record<string, number>;
+  cache_hits: number;
+  token_tracking_mode: string;
+}
+
 export interface RunNotes {
   questions_and_answers: Array<{ question?: string; answer?: string }>;
   postings_fetched: number;
@@ -44,12 +55,36 @@ export interface RunNotes {
   search_retries: number;
   assumptions: string[];
   errors_encountered: string[];
+  cost_metrics?: RunCostMetrics;
+}
+
+export interface CompanyDirectoryItem {
+  name: string;
+  count: number;
+  share_pct: number;
+  remote_count: number;
+  disclosed_salary_count: number;
+  sample_titles: string[];
+  sample_apply_url: string;
+  sources: string[];
 }
 
 export interface TitleCluster {
   title: string;
   count: number;
   avg_similarity: number;
+  variants?: string[];
+}
+
+export interface PostingEvidence {
+  job_id: string;
+  job_title: string;
+  employer_name: string;
+  location: string;
+  apply_url: string;
+  posted_at?: string | null;
+  annual_salary_midpoint?: number | null;
+  skills: string[];
 }
 
 export interface KnowledgeGraphNode {
@@ -81,11 +116,15 @@ export interface WebBenchmark {
 export interface MarketBrief {
   role: string;
   location: string;
+  generated_at_utc?: string;
+  data_quality_note?: string | null;
   summary: string;
   insights: InsightItem[];
   compensation: CompensationSummary;
   top_skills: SkillDemandItem[];
   top_employers: Array<{ name: string; count: number }>;
+  company_directory?: CompanyDirectoryItem[];
+  source_breakdown?: Record<string, number>;
   recency?: {
     last_24h?: number;
     last_7d?: number;
@@ -96,6 +135,7 @@ export interface MarketBrief {
   semantic_method?: string;
   knowledge_graph?: TalentKnowledgeGraph;
   web_benchmarks?: WebBenchmark[];
+  evidence_postings?: PostingEvidence[];
   recommendations: Recommendations;
   hiring_outlook: HiringOutlook;
   run_notes: RunNotes;
@@ -143,4 +183,13 @@ export interface AgentTraceEvent {
   message: string;
   detail?: string;
   elapsed_ms: number;
+}
+
+export interface ArchivedRun {
+  thread_id: string;
+  role: string;
+  location: string;
+  generated_at_utc: string;
+  brief_json: MarketBrief;
+  brief_markdown: string;
 }
