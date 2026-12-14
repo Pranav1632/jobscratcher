@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import logging
 from typing import Any, TypeVar
 
@@ -17,6 +18,7 @@ from tenacity import (
 )
 
 from app.config import get_settings
+from app.telemetry import record_llm_usage
 from app.tracing import emit_trace
 
 logger = logging.getLogger(__name__)
@@ -68,6 +70,37 @@ def get_chat_model(
     return ChatGoogleGenerativeAI(**kwargs)
 
 
+def extract_usage_from_message(msg: Any) -> tuple[int, int] | None:
+    """Extract (input_tokens, output_tokens) from a LangChain AIMessage if present."""
+    if msg is None:
+        return None
+    usage = getattr(msg, "usage_metadata", None)
+    if isinstance(usage, dict):
+        in_tok = usage.get("input_tokens")
+        out_tok = usage.get("output_tokens")
+        if in_tok is not None or out_tok is not None:
+            return int(in_tok or 0), int(out_tok or 0)
+    resp_meta = getattr(msg, "response_metadata", None)
+    if isinstance(resp_meta, dict):
+        tok = resp_meta.get("token_usage") or resp_meta.get("usage_metadata")
+        if isinstance(tok, dict):
+            in_tok = tok.get("prompt_token_count") or tok.get("input_tokens") or tok.get("prompt_tokens")
+            out_tok = tok.get("candidates_token_count") or tok.get("output_tokens") or tok.get("completion_tokens")
+            if in_tok is not None or out_tok is not None:
+                return int(in_tok or 0), int(out_tok or 0)
+    return None
+
+
+def _supports_include_raw(llm: Any) -> bool:
+    if isinstance(llm, ChatGoogleGenerativeAI):
+        return True
+    try:
+        sig = inspect.signature(llm.with_structured_output)
+        return "include_raw" in sig.parameters
+    except Exception:
+        return False
+
+
 def _invoke_once_with_retry(
     llm: Any,
     schema: type[T],
@@ -105,11 +138,40 @@ def _invoke_once_with_retry(
             node=node_name,
             detail=f"REQ schema={schema.__name__} | input={human_preview}" if human_preview else None,
         )
-        structured_llm = llm.with_structured_output(schema)
-        result = structured_llm.invoke(messages)
+        use_raw = _supports_include_raw(llm)
+        if use_raw:
+            structured_llm = llm.with_structured_output(schema, include_raw=True)
+            raw_bundle = structured_llm.invoke(messages)
+            if isinstance(raw_bundle, dict) and "parsed" in raw_bundle:
+                if raw_bundle.get("parsing_error") is not None and raw_bundle.get("parsed") is None:
+                    raise ValueError(f"Structured output parsing failed: {raw_bundle['parsing_error']}")
+                result = raw_bundle.get("parsed")
+                raw_msg = raw_bundle.get("raw")
+            else:
+                result = raw_bundle
+                raw_msg = None
+        else:
+            structured_llm = llm.with_structured_output(schema)
+            result = structured_llm.invoke(messages)
+            raw_msg = None
+
         if result is None:
             raise ValueError(f"LLM returned None for schema {schema.__name__}.")
         validated = result if isinstance(result, schema) else schema.model_validate(result)
+
+        usage = extract_usage_from_message(raw_msg)
+        if usage is not None:
+            record_llm_usage(model_label, usage[0], usage[1], is_estimated=False)
+        else:
+            prompt_chars = sum(len(str(getattr(m, "content", ""))) for m in messages)
+            out_chars = len(validated.model_dump_json())
+            record_llm_usage(
+                model_label,
+                max(1, prompt_chars // 4),
+                max(1, out_chars // 4),
+                is_estimated=True,
+            )
+
         emit_trace(
             "llm",
             f"{model_label} returned {schema.__name__}",
