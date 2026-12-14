@@ -106,6 +106,7 @@ SKILL_SYNONYMS: dict[str, str] = {
     "microservices": "Microservices",
     "machine learning": "Machine Learning",
     "ml": "Machine Learning",
+    "ai": "AI",
     "deep learning": "Deep Learning",
     "nlp": "NLP",
     "natural language processing": "NLP",
@@ -127,19 +128,29 @@ SKILL_SYNONYMS: dict[str, str] = {
 
 # Precompile safe boundary patterns for deterministic extraction from text
 # Short ambiguous single tokens like "r" or "go" require stricter context
-_STRICT_PATTERNS: dict[str, re.Pattern[str]] = {
-    "R": re.compile(r"(?<![A-Za-z0-9_])R(?=\s*(?:,|/|programming|studio|language|\b))"),
-    "Go": re.compile(r"(?<![A-Za-z0-9_])(?:Golang|Go)(?=\s*(?:,|/|programming|language|developer))", re.IGNORECASE),
-    "C++": re.compile(r"(?<![A-Za-z0-9_])C\+\+(?![A-Za-z0-9_])", re.IGNORECASE),
-    "C#": re.compile(r"(?<![A-Za-z0-9_])C#(?![A-Za-z0-9_])", re.IGNORECASE),
-    ".NET": re.compile(r"(?<![A-Za-z0-9_])\.NET(?![A-Za-z0-9_])", re.IGNORECASE),
-    "CI/CD": re.compile(r"(?<![A-Za-z0-9_])CI\s*/?\s*CD(?![A-Za-z0-9_])", re.IGNORECASE),
-    "A/B Testing": re.compile(r"(?<![A-Za-z0-9_])A\s*/?\s*B\s+testing(?![A-Za-z0-9_])", re.IGNORECASE),
-}
+_STRICT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    (
+        re.compile(
+            r"(?<![A-Za-z0-9_&])R(?:\s+(?:programming|language|studio)|(?=[,\s]*(?:,|/|;|\.|\band\b|\bor\b|$)))(?!\s*&)"
+        ),
+        "R",
+    ),
+    (
+        re.compile(r"(?<![A-Za-z0-9_])(?:Golang|Go)(?=\s*(?:,|/|programming|language|developer))", re.IGNORECASE),
+        "Go",
+    ),
+    (re.compile(r"(?<![A-Za-z0-9_])C\+\+(?![A-Za-z0-9_])", re.IGNORECASE), "C++"),
+    (re.compile(r"(?<![A-Za-z0-9_])C#(?![A-Za-z0-9_])", re.IGNORECASE), "C#"),
+    (re.compile(r"(?<![A-Za-z0-9_])\.NET(?![A-Za-z0-9_])", re.IGNORECASE), ".NET"),
+    (re.compile(r"(?<![A-Za-z0-9_])CI\s*/?\s*CD(?![A-Za-z0-9_])", re.IGNORECASE), "CI/CD"),
+    (re.compile(r"(?<![A-Za-z0-9_])A\s*/?\s*B\s+testing(?![A-Za-z0-9_])", re.IGNORECASE), "A/B Testing"),
+    (re.compile(r"(?<![A-Za-z0-9_])ML(?![A-Za-z0-9_])", re.IGNORECASE), "Machine Learning"),
+    (re.compile(r"(?<![A-Za-z0-9_])AI(?![A-Za-z0-9_])", re.IGNORECASE), "AI"),
+]
 
 _GENERAL_PATTERNS: list[tuple[re.Pattern[str], str]] = []
 for _alias, _canon in SKILL_SYNONYMS.items():
-    if _alias in {"r", "go", "c++", "c#", ".net", "ci/cd", "cicd", "a/b testing", "ab testing", "ml", "ts", "js"}:
+    if _alias in {"r", "go", "c++", "c#", ".net", "ci/cd", "cicd", "a/b testing", "ab testing", "ml", "ai", "ts", "js"}:
         continue
     _pat = re.compile(rf"(?<![A-Za-z0-9_]){re.escape(_alias)}(?![A-Za-z0-9_])", re.IGNORECASE)
     _GENERAL_PATTERNS.append((_pat, _canon))
@@ -164,7 +175,7 @@ def extract_skills_from_text(text: str, extra_skills: Iterable[str] | None = Non
         for pat, canon in _GENERAL_PATTERNS:
             if pat.search(text):
                 found.add(canon)
-        for canon, pat in _STRICT_PATTERNS.items():
+        for pat, canon in _STRICT_PATTERNS:
             if pat.search(text):
                 found.add(canon)
 

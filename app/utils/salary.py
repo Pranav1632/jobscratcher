@@ -13,6 +13,9 @@ _TO_USD_RATE: dict[str, float] = {
     "GBP": 1.27,
     "EUR": 1.08,
     "AUD": 0.65,
+    "SGD": 0.74,
+    "AED": 0.272,
+    "PKR": 0.0036,
     "INR": 0.0118,  # ~85 INR per USD
 }
 
@@ -44,7 +47,23 @@ _SINGLE_LPA_REGEX = re.compile(
     re.IGNORECASE,
 )
 _DOLLAR_RANGE_REGEX = re.compile(
-    r"\$\s*([\d,.]+)\s*(k)?\s*(?:-|to|–)\s*\$?\s*([\d,.]+)\s*(k)?\s*(?:/\s*(hr|hour|yr|year|mo|month)|per\s+(hour|year|month)|a\s+(year|month|hour))?",
+    r"\$\s*([\d,.]+)\s*(k)?\s*(?:-|to|–)\s*\$?\s*([\d,.]+)\s*(k)?\s*"
+    r"(?:/\s*(hr|hour|day|wk|week|yr|year|mo|month)"
+    r"|per\s+(hour|day|week|year|month)"
+    r"|a\s+(year|month|week|day|hour))?",
+    re.IGNORECASE,
+)
+
+_SINGLE_DOLLAR_REGEX = re.compile(
+    r"\$\s*([\d,.]+)\s*(k)?\s*"
+    r"(?:/\s*(hr|hour|day|wk|week|yr|year|mo|month)"
+    r"|per\s+(hour|day|week|year|month)"
+    r"|a\s+(year|month|week|day|hour))",
+    re.IGNORECASE,
+)
+
+_SALARY_CONTEXT_RE = re.compile(
+    r"\b(salary|compensation|pay|wage|rate|base|ote|package|remuneration)\b",
     re.IGNORECASE,
 )
 
@@ -95,15 +114,44 @@ def _extract_salary_from_text(text: str, default_currency: str) -> tuple[float, 
         lo = _safe_float(m_usd.group(1))
         hi = _safe_float(m_usd.group(3))
         if lo and hi:
-            if m_usd.group(2) or (m_usd.group(4) and lo < 1000):
-                lo *= 1000
-            if m_usd.group(4):
-                hi *= 1000
+            lo_k = bool(m_usd.group(2))
+            hi_k = bool(m_usd.group(4))
             raw_period = (m_usd.group(5) or m_usd.group(6) or m_usd.group(7) or "").upper()
+
+            if lo_k and hi_k:
+                lo *= 1000
+                hi *= 1000
+            elif hi_k and not lo_k and lo < 1000:
+                lo *= 1000
+                hi *= 1000
+            elif hi_k:
+                hi *= 1000
+            elif lo_k and not hi_k:
+                lo *= 1000
+                # Handle shorthand like "$50k - 80" when annual/unspecified, but reject mixed periods
+                if raw_period in {"", "YEAR", "YR", "ANNUAL", "ANNUALLY"} and hi < 1000 and (hi * 1000) >= lo:
+                    hi *= 1000
+                elif hi < 1000:
+                    return None
+
             if not raw_period:
-                raw_period = "HOUR" if hi <= 250 else "YEAR"
+                # Require k-suffix or large annual figure with salary context to avoid false JD numbers
+                if not (lo_k or hi_k) and not (lo >= 20_000 and _SALARY_CONTEXT_RE.search(text)):
+                    return None
+                raw_period = "YEAR"
+
             curr = default_currency if default_currency in {"USD", "CAD", "AUD"} else "USD"
             return (lo, hi, curr, raw_period)
+
+    m_single_usd = _SINGLE_DOLLAR_REGEX.search(text)
+    if m_single_usd:
+        val = _safe_float(m_single_usd.group(1))
+        if val:
+            if m_single_usd.group(2):
+                val *= 1000
+            raw_period = (m_single_usd.group(3) or m_single_usd.group(4) or m_single_usd.group(5) or "").upper()
+            curr = default_currency if default_currency in {"USD", "CAD", "AUD"} else "USD"
+            return (val, val, curr, raw_period)
 
     return None
 
@@ -168,7 +216,15 @@ def normalize_job_salary(
         min_val = max_val
     if max_val is None:
         max_val = min_val
-    assert min_val is not None and max_val is not None
+    if min_val is None or max_val is None:
+        return {
+            "has_salary": False,
+            "annual_min": None,
+            "annual_max": None,
+            "annual_midpoint": None,
+            "currency": target_curr,
+            "assumed_conversion": None,
+        }
 
     if min_val > max_val:
         min_val, max_val = max_val, min_val
@@ -219,6 +275,19 @@ def normalize_job_salary(
 
     if raw_curr != target_curr:
         notes.append(f"Converted {raw_curr} to {target_curr} using approximate FX rate.")
+
+    usd_equiv_min = _convert_currency(annual_min, raw_curr, "USD")
+    usd_equiv_max = _convert_currency(annual_max, raw_curr, "USD")
+    if usd_equiv_min is not None and usd_equiv_max is not None:
+        if usd_equiv_min < 1_000 or usd_equiv_max > 2_000_000:
+            return {
+                "has_salary": False,
+                "annual_min": None,
+                "annual_max": None,
+                "annual_midpoint": None,
+                "currency": target_curr,
+                "assumed_conversion": f"Skipped implausible annualized salary outlier ({raw_curr} {annual_min:,.0f}-{annual_max:,.0f}).",
+            }
 
     midpoint = (converted_min + converted_max) / 2.0
     return {
